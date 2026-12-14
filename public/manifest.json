@@ -1,0 +1,9 @@
+{
+  "name": "Watch Party",
+  "short_name": "WatchParty",
+  "start_url": "/?host=farhan123",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#000000",
+  "theme_color": "#000000"
+}
