@@ -15,5 +15,13 @@
     "express": "^5.3.0",
     "multer": "^2.5.0",
     "socket.io": "^4.8.4"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khanfarhan55757-ux/mx-watch-party.git"
+  },
+  "bugs": {
+    "url": "https://github.com/khanfarhan55757-ux/mx-watch-party/issues"
+  },
+  "homepage": "https://github.com/khanfarhan55757-ux/mx-watch-party#readme"
 }

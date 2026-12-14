@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <link rel="manifest" href="/manifest.json">
   <title>Watch Party</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
@@ -15,27 +14,22 @@
     video { width: 100%; height: 100%; object-fit: contain; }
     video.fill-screen { object-fit: cover; }
 
-    /* MX HUD */
     .hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; transition: opacity 0.15s ease; z-index: 10; }
     .hud.hidden { opacity: 0; pointer-events: none; }
 
-    /* Top Bar */
     .top-bar { background: linear-gradient(to bottom, rgba(0,0,0,0.85) 0%, transparent 100%); padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .movie-title { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f1f1f1; flex: 1; }
     .top-actions { display: flex; align-items: center; gap: 10px; }
     .icon-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
     .icon-btn:active { background: rgba(255,255,255,0.3); }
 
-    /* Center Pick Movie Button */
     .empty-pick { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: auto; }
     .pick-pill { background: #2196f3; color: #fff; padding: 11px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(33,150,243,0.4); }
 
-    /* Center MX Controls */
     .center-controls { display: none; align-items: center; justify-content: center; gap: 38px; margin: auto; }
     .play-btn { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.85); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
     .skip-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,0.35); border: none; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 
-    /* Bottom Bar */
     .bottom-bar { background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, transparent 100%); padding: 10px 18px 12px; display: flex; flex-direction: column; gap: 6px; }
     .seek-row { display: flex; align-items: center; gap: 10px; }
     .time-text { font-size: 11px; font-variant-numeric: tabular-nums; color: #ccc; min-width: 38px; text-align: center; }
@@ -46,7 +40,6 @@
     .bottom-tools { display: flex; justify-content: space-between; align-items: center; }
     .tool-group { display: flex; align-items: center; gap: 12px; }
 
-    /* 100% Ghost / Invisible Side Chat */
     .chat-overlay { position: fixed; right: 14px; bottom: 52px; width: 230px; max-width: 55vw; max-height: 45vh; display: flex; flex-direction: column; justify-content: flex-end; z-index: 25; pointer-events: none; transition: opacity 0.2s, bottom 0.15s; }
     .chat-overlay.chat-hidden { opacity: 0; pointer-events: none !important; }
     #messages { overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-bottom: 4px; mask-image: linear-gradient(to bottom, transparent 0%, black 25%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%); pointer-events: auto; scrollbar-width: none; }
@@ -57,7 +50,6 @@
     .msg.host-msg .msg-user { color: #ffd54f; }
     .sys-msg { font-size: 10px; color: rgba(255,255,255,0.45); text-shadow: 0 1px 2px #000; padding: 1px 2px; }
 
-    /* Zero-Background Ghost Input (contenteditable prevents Android fullscreen white keyboard) */
     .chat-input-wrap { pointer-events: auto; display: flex; align-items: center; gap: 4px; background: none !important; border: none !important; padding: 2px 0; }
     .ghost-input { flex: 1; background: none !important; border: none !important; color: #fff; font-size: 12px; outline: none; min-height: 20px; max-height: 44px; overflow-y: auto; user-select: text; -webkit-user-select: text; text-shadow: 0 1px 2px #000, 0 0 5px #000; white-space: pre-wrap; word-break: break-word; }
     .ghost-input:empty:before { content: attr(data-placeholder); color: rgba(255,255,255,0.28); text-shadow: 0 1px 2px #000; pointer-events: none; }
@@ -75,7 +67,6 @@
 
     <button class="unlock-btn" id="unlockBtn" onclick="toggleLock()">🔓 Tap to Unlock</button>
 
-    <!-- 100% Ghost Side Chat -->
     <div class="chat-overlay" id="chatOverlay">
       <div id="messages"></div>
       <div class="chat-input-wrap">
@@ -84,22 +75,19 @@
       </div>
     </div>
 
-    <!-- Clean MX Overlay -->
     <div class="hud" id="hud">
       <div class="top-bar">
         <div class="movie-title" id="movieTitle">No movie selected</div>
         <div class="top-actions">
-          <button class="icon-btn" id="pickIconBtn" style="display:none;" onclick="document.getElementById('fileInput').click()" title="Select Movie">📁</button>
-          <button class="icon-btn" onclick="toggleChat()" title="Toggle Chat">💬</button>
+          <button class="icon-btn" id="pickIconBtn" style="display:none;" onclick="document.getElementById('fileInput').click()">📁</button>
+          <button class="icon-btn" onclick="toggleChat()">💬</button>
         </div>
       </div>
 
-      <!-- Direct Pick Button for Host -->
       <div class="empty-pick" id="emptyPick" style="display:none;">
         <label class="pick-pill" id="pickLabel" onclick="document.getElementById('fileInput').click()">📂 Select Movie</label>
       </div>
 
-      <!-- Center Controls (Host) -->
       <div class="center-controls" id="centerControls">
         <button class="skip-btn" onclick="skip(-10)">-10s</button>
         <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
@@ -114,11 +102,11 @@
         </div>
         <div class="bottom-tools">
           <div class="tool-group">
-            <button class="icon-btn" onclick="toggleLock()" title="Lock">🔒</button>
+            <button class="icon-btn" onclick="toggleLock()">🔒</button>
           </div>
           <div class="tool-group">
-            <button class="icon-btn" onclick="toggleZoom()" title="Zoom">⛶</button>
-            <button class="icon-btn" id="fsBtn" onclick="toggleRealFullscreen()" title="Fullscreen / Minimize">⛶</button>
+            <button class="icon-btn" onclick="toggleZoom()">⛶</button>
+            <button class="icon-btn" id="fsBtn" onclick="toggleRealFullscreen()">⛶</button>
           </div>
         </div>
       </div>
@@ -144,19 +132,13 @@
     let hasMovie = false;
     let hudTimer;
 
-    // Keyboard open hone par chat ko keyboard ke upar rakhne ke liye VisualViewport listener
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', () => {
         const kbHeight = window.innerHeight - window.visualViewport.height;
-        if (kbHeight > 80) {
-          chatOverlay.style.bottom = (kbHeight + 8) + 'px';
-        } else {
-          chatOverlay.style.bottom = '52px';
-        }
+        chatOverlay.style.bottom = kbHeight > 80 ? (kbHeight + 8) + 'px' : '52px';
       });
     }
 
-    // Enter key press in contenteditable
     chatInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -169,9 +151,7 @@
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
         if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
         else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        if (screen.orientation && screen.orientation.lock) {
-          screen.orientation.lock('landscape').catch(() => {});
-        }
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
       } else {
         if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
@@ -189,10 +169,7 @@
     function handleScreenTap(e) {
       if (isLocked) return;
       if (e.target.closest('button, input, label, .chat-overlay')) return;
-
-      if (!isHost && player.paused && player.src) {
-        player.play().catch(() => {});
-      }
+      if (!isHost && player.paused && player.src) player.play().catch(() => {});
 
       if (hud.classList.contains('hidden')) {
         hud.classList.remove('hidden');
