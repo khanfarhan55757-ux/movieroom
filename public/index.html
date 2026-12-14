@@ -23,8 +23,11 @@
     .icon-btn { background: rgba(255,255,255,0.12); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
     .icon-btn:active { background: rgba(255,255,255,0.3); }
 
-    .empty-pick { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: auto; }
+    .empty-pick { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: auto; }
     .pick-pill { background: #2196f3; color: #fff; padding: 11px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 16px rgba(33,150,243,0.4); }
+    .url-box { display: flex; gap: 6px; background: rgba(255,255,255,0.12); padding: 4px 6px; border-radius: 20px; }
+    .url-box input { background: transparent; border: none; color: #fff; font-size: 12px; padding: 4px 8px; outline: none; width: 185px; user-select: text; }
+    .url-box button { background: #2196f3; border: none; color: #fff; padding: 5px 12px; border-radius: 14px; font-size: 12px; font-weight: 600; cursor: pointer; }
 
     .center-controls { display: none; align-items: center; justify-content: center; gap: 38px; margin: auto; }
     .play-btn { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.85); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
@@ -63,7 +66,7 @@
 
   <div class="player-container" id="playerContainer">
     <video id="player" playsinline></video>
-    <input type="file" id="fileInput" accept="video/*,.mkv,.mp4" style="display:none;" onchange="uploadMovie(this)">
+    <input type="file" id="fileInput" accept="video/*,.mkv,.mp4" style="display:none;" onchange="instantLocalMovie(this)">
 
     <button class="unlock-btn" id="unlockBtn" onclick="toggleLock()">🔓 Tap to Unlock</button>
 
@@ -85,7 +88,11 @@
       </div>
 
       <div class="empty-pick" id="emptyPick" style="display:none;">
-        <label class="pick-pill" id="pickLabel" onclick="document.getElementById('fileInput').click()">📂 Select Movie</label>
+        <label class="pick-pill" onclick="document.getElementById('fileInput').click()">⚡ Instant Select Movie</label>
+        <div class="url-box">
+          <input type="text" id="urlInput" placeholder="Direct .mp4 link...">
+          <button onclick="playDirectUrl()">Play</button>
+        </div>
       </div>
 
       <div class="center-controls" id="centerControls">
@@ -106,7 +113,7 @@
           </div>
           <div class="tool-group">
             <button class="icon-btn" onclick="toggleZoom()">⛶</button>
-            <button class="icon-btn" id="fsBtn" onclick="toggleRealFullscreen()">⛶</button>
+            <button class="icon-btn" onclick="toggleRealFullscreen()">⛶</button>
           </div>
         </div>
       </div>
@@ -130,7 +137,10 @@
     let isRemote = false;
     let isLocked = false;
     let hasMovie = false;
+    let isP2PStream = false;
     let hudTimer;
+    const peers = {};
+    const rtcConfig = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
     if (window.visualViewport) {
       window.visualViewport.addEventListener('resize', () => {
@@ -168,8 +178,8 @@
 
     function handleScreenTap(e) {
       if (isLocked) return;
-      if (e.target.closest('button, input, label, .chat-overlay')) return;
-      if (!isHost && player.paused && player.src) player.play().catch(() => {});
+      if (e.target.closest('button, input, label, .chat-overlay, .url-box')) return;
+      if (!isHost && player.paused && (player.src || player.srcObject)) player.play().catch(() => {});
 
       if (hud.classList.contains('hidden')) {
         hud.classList.remove('hidden');
@@ -189,51 +199,62 @@
         document.getElementById('pickIconBtn').style.display = 'flex';
         document.getElementById('emptyPick').style.display = 'flex';
         seekBar.disabled = false;
+      } else {
+        socket.emit('video-action', { type: 'guest-ready', guestId: socket.id });
       }
     });
 
-    function uploadMovie(input) {
+    // 0-Second Instant Local Play + Live Stream to Guests (No Server Upload!)
+    function instantLocalMovie(input) {
       const file = input.files[0];
-      if (!file) return;
+      if (!file || !isHost) return;
 
-      const formData = new FormData();
-      formData.append('movie', file);
+      isP2PStream = true;
+      hasMovie = true;
+      player.srcObject = null;
+      player.src = URL.createObjectURL(file);
+      document.getElementById('movieTitle').textContent = file.name;
+      document.getElementById('emptyPick').style.display = 'none';
+      document.getElementById('centerControls').style.display = 'flex';
 
-      const xhr = new XMLHttpRequest();
-      const pickLabel = document.getElementById('pickLabel');
-      document.getElementById('emptyPick').style.display = 'flex';
-      document.getElementById('centerControls').style.display = 'none';
-
-      xhr.upload.onprogress = (e) => {
-        if (e.lengthComputable) {
-          const pct = Math.round((e.loaded / e.total) * 100);
-          pickLabel.textContent = `Loading... ${pct}%`;
-        }
-      };
-
-      xhr.onload = () => {
-        pickLabel.textContent = '📂 Select Movie';
-        if (xhr.status === 200) {
-          const res = JSON.parse(xhr.responseText);
-          startMovie(res.url, res.title);
-        }
-      };
-
-      xhr.open('POST', `/upload?host=${encodeURIComponent(hostKey)}`);
-      xhr.send(formData);
+      player.play().then(() => {
+        socket.emit('video-action', { type: 'p2p-start', title: file.name });
+      }).catch(() => {});
+      resetHudTimer();
     }
 
-    function startMovie(url, title) {
+    // Direct MP4 Link Play
+    function playDirectUrl() {
+      const url = document.getElementById('urlInput').value.trim();
+      if (!url || !isHost) return;
+      isP2PStream = false;
       hasMovie = true;
+      const title = url.split('/').pop().split('?')[0] || 'Movie';
+      player.srcObject = null;
       player.src = url;
       document.getElementById('movieTitle').textContent = title;
       document.getElementById('emptyPick').style.display = 'none';
-      if (isHost) {
-        document.getElementById('centerControls').style.display = 'flex';
-        socket.emit('video-action', { type: 'url', url, title });
-        player.play().catch(() => {});
-      }
+      document.getElementById('centerControls').style.display = 'flex';
+      socket.emit('video-action', { type: 'url', url, title });
+      player.play().catch(() => {});
       resetHudTimer();
+    }
+
+    // WebRTC Stream Signaling via Socket.io
+    async function streamToGuest(guestId) {
+      if (!isHost || !isP2PStream || !player.captureStream) return;
+      const stream = player.captureStream();
+      const pc = new RTCPeerConnection(rtcConfig);
+      peers[guestId] = pc;
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+      pc.onicecandidate = (e) => {
+        if (e.candidate) socket.emit('video-action', { type: 'rtc-ice', to: guestId, from: socket.id, candidate: e.candidate });
+      };
+
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+      socket.emit('video-action', { type: 'rtc-offer', to: guestId, from: socket.id, offer, title: document.getElementById('movieTitle').textContent });
     }
 
     function togglePlay() {
@@ -246,7 +267,7 @@
     function skip(sec) {
       if (!isHost) return;
       player.currentTime = Math.max(0, Math.min(player.duration || 0, player.currentTime + sec));
-      socket.emit('video-action', { type: 'seek', time: player.currentTime });
+      if (!isP2PStream) socket.emit('video-action', { type: 'seek', time: player.currentTime });
       resetHudTimer();
     }
 
@@ -257,20 +278,20 @@
     });
 
     seekBar.addEventListener('change', () => {
-      if (!isHost) return;
+      if (!isHost || isP2PStream) return;
       socket.emit('video-action', { type: 'seek', time: player.currentTime });
     });
 
     player.onplay = () => {
       playPauseBtn.textContent = '⏸';
-      if (isHost && !isRemote) socket.emit('video-action', { type: 'play', time: player.currentTime });
+      if (isHost && !isRemote && !isP2PStream) socket.emit('video-action', { type: 'play', time: player.currentTime });
       isRemote = false;
       resetHudTimer();
     };
 
     player.onpause = () => {
       playPauseBtn.textContent = '▶';
-      if (isHost && !isRemote) socket.emit('video-action', { type: 'pause', time: player.currentTime });
+      if (isHost && !isRemote && !isP2PStream) socket.emit('video-action', { type: 'pause', time: player.currentTime });
       isRemote = false;
       clearTimeout(hudTimer);
     };
@@ -282,24 +303,62 @@
       document.getElementById('durTime').textContent = formatTime(player.duration || 0);
     };
 
-    socket.on('video-action', (data) => {
+    socket.on('video-action', async (data) => {
+      if (data.type === 'guest-ready' && isHost && isP2PStream) {
+        streamToGuest(data.guestId);
+        return;
+      }
+      if (data.type === 'p2p-start' && !isHost) {
+        socket.emit('video-action', { type: 'guest-ready', guestId: socket.id });
+        return;
+      }
+      if (data.type === 'rtc-offer' && data.to === socket.id) {
+        const pc = new RTCPeerConnection(rtcConfig);
+        peers[data.from] = pc;
+        pc.ontrack = (e) => {
+          hasMovie = true;
+          player.src = '';
+          player.srcObject = e.streams[0];
+          document.getElementById('movieTitle').textContent = data.title || 'Live Movie';
+          player.play().catch(() => {});
+        };
+        pc.onicecandidate = (e) => {
+          if (e.candidate) socket.emit('video-action', { type: 'rtc-ice', to: data.from, from: socket.id, candidate: e.candidate });
+        };
+        await pc.setRemoteDescription(new RTCSessionDescription(data.offer));
+        const answer = await pc.createAnswer();
+        await pc.setLocalDescription(answer);
+        socket.emit('video-action', { type: 'rtc-answer', to: data.from, from: socket.id, answer });
+        return;
+      }
+      if (data.type === 'rtc-answer' && data.to === socket.id && peers[data.from]) {
+        await peers[data.from].setRemoteDescription(new RTCSessionDescription(data.answer));
+        return;
+      }
+      if (data.type === 'rtc-ice' && data.to === socket.id && peers[data.from]) {
+        await peers[data.from].addIceCandidate(new RTCIceCandidate(data.candidate)).catch(() => {});
+        return;
+      }
+
       if (isHost) return;
       isRemote = true;
 
       if (data.type === 'url') {
         hasMovie = true;
+        player.srcObject = null;
         player.src = data.url;
         document.getElementById('movieTitle').textContent = data.title || 'Movie';
       } else if (data.type === 'play') {
-        if (Math.abs(player.currentTime - data.time) > 0.6) player.currentTime = data.time;
+        if (!player.srcObject && Math.abs(player.currentTime - data.time) > 0.6) player.currentTime = data.time;
         player.play().catch(() => {});
       } else if (data.type === 'pause') {
-        player.currentTime = data.time;
+        if (!player.srcObject) player.currentTime = data.time;
         player.pause();
       } else if (data.type === 'seek') {
-        player.currentTime = data.time;
+        if (!player.srcObject) player.currentTime = data.time;
       } else if (data.type === 'sync-state') {
         hasMovie = true;
+        player.srcObject = null;
         player.src = data.url;
         document.getElementById('movieTitle').textContent = data.title || 'Movie';
         player.currentTime = data.time;

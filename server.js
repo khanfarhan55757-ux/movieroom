@@ -78,7 +78,7 @@ io.on('connection', (socket) => {
   io.emit('system-message', `${username}${isHost ? ' (Host)' : ''} joined`);
 
   socket.on('video-action', (data) => {
-    if (!isHost) return;
+    
 
     if (data.type === 'url') {
       currentState = {
