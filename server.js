@@ -3,13 +3,14 @@ const http = require('http');
 const { Server } = require('socket.io');
 const multer = require('multer');
 const fs = require('fs');
-const path = require('path');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-const HOST_KEY = 'farhan123';
+const PORT = process.env.PORT || 3000;
+const HOST_KEY = process.env.HOST_KEY || 'farhan123';
+
 if (!fs.existsSync('uploads')) fs.mkdirSync('uploads');
 
 const storage = multer.diskStorage({
@@ -20,32 +21,6 @@ const upload = multer({ storage });
 
 app.use(express.static('public'));
 app.use('/uploads', express.static('uploads'));
-app.use('/sdcard', express.static('/sdcard'));
-
-app.get('/api/videos', (req, res) => {
-  const dirs = ['/sdcard/Download', '/sdcard/Movies', '/sdcard/DCIM/Camera', '/sdcard/Telegram/Telegram Video'];
-  let files = [];
-  dirs.forEach(d => {
-    try {
-      fs.readdirSync(d).forEach(f => {
-        if (/\.(mp4|mkv|webm|mov)$/i.test(f)) {
-          const fullPath = path.join(d, f);
-          const stat = fs.statSync(fullPath);
-          const mb = stat.size / (1024 * 1024);
-          const size = mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : Math.round(mb) + ' MB';
-          files.push({
-            name: f,
-            size,
-            mtime: stat.mtimeMs,
-            url: '/sdcard' + d.replace('/sdcard', '') + '/' + encodeURIComponent(f)
-          });
-        }
-      });
-    } catch (e) {}
-  });
-  files.sort((a, b) => b.mtime - a.mtime);
-  res.json(files);
-});
 
 app.post('/upload', upload.single('movie'), (req, res) => {
   if (req.query.host !== HOST_KEY) return res.status(403).json({ error: 'Unauthorized' });
@@ -116,4 +91,4 @@ io.on('connection', (socket) => {
   });
 });
 
-server.listen(3000, () => console.log('MX Watch Party Pro running on 3000'));
+server.listen(PORT, () => console.log('MX Watch Party running on ' + PORT));

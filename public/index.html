@@ -130,8 +130,8 @@
 
       <div class="movie-drawer" id="movieDrawer">
         <div class="drawer-head">
-          <span>📱 Phone Movies (Instant)</span>
-          <button onclick="loadVideoList()">↻ Refresh</button>
+          <span>🎬 Play Movie (Link or Upload)</span>
+          <label style="color:#38bdf8;cursor:pointer;font-size:12px;">📤 Upload File<input type="file" id="cloudFile" accept="video/*,.mp4,.mkv" style="display:none;" onchange="uploadCloudFile(this)"></label>
         </div>
         <div class="local-list" id="localList"></div>
         <div class="url-box">
