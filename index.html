@@ -15,16 +15,15 @@
       --bg-card-hover: #1e2536;
       --accent-red: #e50914;
       --accent-gold: #f5c518;
-      --accent-blue: #38bdf8;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --border: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.1);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
     body, html { width: 100%; height: 100%; background: var(--bg-main); color: var(--text-main); overflow: hidden; }
 
-    /* ================= LOBBY VIEW ================= */
+    /* ================= 1. LOBBY VIEW ================= */
     .app-shell { display: flex; width: 100%; height: 100%; }
     .sidebar { width: 230px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; flex-shrink: 0; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: #fff; padding: 0 8px 20px; }
@@ -45,9 +44,9 @@
     .code-search input { flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none; }
     .code-search button { background: var(--accent-gold); color: #000; border: none; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
 
-    .hero-banner { border-radius: 20px; overflow: hidden; min-height: 200px; background: linear-gradient(110deg, #0f172a 15%, rgba(15,23,42,0.55) 60%, rgba(229,9,20,0.25) 100%), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80') center/cover; border: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+    .hero-banner { border-radius: 20px; overflow: hidden; min-height: 190px; background: linear-gradient(110deg, #0f172a 15%, rgba(15,23,42,0.55) 60%, rgba(229,9,20,0.25) 100%), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80') center/cover; border: 1px solid var(--border); padding: 22px; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; }
     .hero-tag { width: fit-content; background: rgba(245,197,24,0.2); color: var(--accent-gold); border: 1px solid rgba(245,197,24,0.35); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
-    .hero-banner h1 { font-size: 24px; font-weight: 800; }
+    .hero-banner h1 { font-size: 22px; font-weight: 800; }
     .hero-banner p { font-size: 13px; color: #cbd5e1; max-width: 480px; }
     .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
     .btn-gold { background: var(--accent-gold); color: #000; border: none; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
@@ -64,38 +63,48 @@
     .mobile-nav button { background: none; border: none; color: var(--text-muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
     .mobile-nav button.active { color: var(--accent-gold); font-weight: 600; }
 
-    /* ================= THEATER VIEW ================= */
+    /* ================= GUEST INVITE PREVIEW MODAL ================= */
+    .invite-modal { position: fixed; inset: 0; background: rgba(7,9,13,0.92); backdrop-filter: blur(10px); z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px; }
+    .invite-card { background: #131824; border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; width: 340px; max-width: 100%; padding: 22px; display: flex; flex-direction: column; gap: 14px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.85); }
+    .live-pill { align-self: center; background: rgba(229,9,20,0.2); border: 1px solid rgba(229,9,20,0.5); color: #ff6b6b; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .stream-preview-box { background: rgba(255,255,255,0.05); border: 1px solid var(--border); border-radius: 12px; padding: 12px; }
+    .stream-preview-box small { color: var(--text-muted); font-size: 11px; display: block; margin-bottom: 4px; }
+    .stream-preview-box strong { color: var(--accent-gold); font-size: 14px; word-break: break-word; }
+
+    /* ================= 2. THEATER VIEW ================= */
     .theater { display: none; position: fixed; inset: 0; background: #07090d; z-index: 50; flex-direction: row; }
     .theater.active { display: flex; }
 
     .video-stage { flex: 1; position: relative; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     video { width: 100%; height: 100%; object-fit: contain; background: #000; }
     video.fill-screen { object-fit: cover; }
-    video::cue { background: rgba(0,0,0,0.72); color: #fff; font-size: 16px; font-family: 'Segoe UI', sans-serif; }
+    video::cue { background: rgba(0,0,0,0.78); color: #fff; font-size: 16px; font-family: 'Segoe UI', sans-serif; }
 
     .hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; transition: opacity 0.2s; z-index: 10; }
     .hud.hidden { opacity: 0; pointer-events: none; }
-    .hud-top { background: linear-gradient(to bottom, rgba(0,0,0,0.88), transparent); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-    .hud-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
-    .back-btn { background: rgba(229,9,20,0.2); border: 1px solid rgba(229,9,20,0.5); color: #ff6b6b; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .now-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-    .hud-right { display: flex; align-items: center; gap: 6px; }
-    .pill-badge { background: rgba(255,255,255,0.12); padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
-    .icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; height: 34px; min-width: 34px; padding: 0 9px; border-radius: 17px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; font-weight: 600; gap: 4px; }
-    .icon-btn.active-pill { background: var(--accent-gold); color: #000; }
+    .hud-top { background: linear-gradient(to bottom, rgba(0,0,0,0.9), transparent); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .hud-left { display: flex; align-items: center; gap: 8px; overflow: hidden; }
+    .back-btn { background: rgba(229,9,20,0.25); border: 1px solid rgba(229,9,20,0.55); color: #ff6b6b; padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .now-title { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 210px; }
+    .hud-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-badge { background: rgba(255,255,255,0.14); padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; cursor: pointer; border: 1px solid rgba(255,255,255,0.1); }
+    .pill-badge:active { background: rgba(255,255,255,0.28); }
+    .icon-btn { background: rgba(255,255,255,0.15); border: none; color: #fff; height: 32px; min-width: 32px; padding: 0 9px; border-radius: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; font-weight: 600; gap: 4px; }
 
-    /* Popover Menu for Audio / Subtitles */
-    .track-popover { position: absolute; top: 56px; right: 18px; width: 250px; background: rgba(17,21,31,0.96); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 14px; padding: 12px; z-index: 30; display: none; flex-direction: column; gap: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.8); }
-    .track-popover h4 { font-size: 12px; color: var(--accent-gold); text-transform: uppercase; letter-spacing: 0.5px; }
-    .track-opt { background: rgba(255,255,255,0.07); border: 1px solid transparent; color: #fff; padding: 8px 10px; border-radius: 9px; font-size: 12px; text-align: left; cursor: pointer; }
-    .track-opt.selected { border-color: var(--accent-gold); background: rgba(245,197,24,0.15); color: var(--accent-gold); font-weight: 600; }
+    /* Top-Level Popovers (Work even when HUD hides!) */
+    .floating-popover { position: fixed; top: 56px; right: 16px; width: 265px; max-width: 90vw; background: rgba(15, 20, 32, 0.97); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.18); border-radius: 16px; padding: 14px; z-index: 75; display: none; flex-direction: column; gap: 9px; box-shadow: 0 12px 35px rgba(0,0,0,0.85); }
+    .pop-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: var(--accent-gold); text-transform: uppercase; }
+    .pop-close { background: none; border: none; color: #94a3b8; font-size: 15px; cursor: pointer; }
+    .track-opt { background: rgba(255,255,255,0.08); border: 1px solid transparent; color: #fff; padding: 9px 11px; border-radius: 10px; font-size: 12px; text-align: left; cursor: pointer; width: 100%; }
+    .track-opt.selected { border-color: var(--accent-gold); background: rgba(245,197,24,0.16); color: var(--accent-gold); font-weight: 600; }
+    .viewer-row { display: flex; align-items: center; justify-content: space-between; padding: 7px 10px; background: rgba(255,255,255,0.05); border-radius: 10px; font-size: 12px; }
 
-    .source-modal { width: 340px; max-width: 90%; background: rgba(17,21,31,0.94); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; margin: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.8); }
+    .source-modal { width: 340px; max-width: 92%; background: rgba(17,21,31,0.95); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.16); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; margin: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.85); }
     .center-btns { display: none; align-items: center; justify-content: center; gap: 36px; margin: auto; }
-    .play-circle { width: 60px; height: 60px; border-radius: 50%; background: rgba(229,9,20,0.88); border: none; color: #fff; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(229,9,20,0.5); }
+    .play-circle { width: 58px; height: 58px; border-radius: 50%; background: rgba(229,9,20,0.9); border: none; color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .skip-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    .hud-bottom { background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
+    .hud-bottom { background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 8px; }
     .seek-row { display: flex; align-items: center; gap: 10px; }
     .time-lbl { font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; min-width: 40px; text-align: center; }
     input[type="range"] { -webkit-appearance: none; flex: 1; height: 4px; background: rgba(255,255,255,0.28); border-radius: 4px; outline: none; }
@@ -105,26 +114,39 @@
     .controls-row { display: flex; justify-content: space-between; align-items: center; }
     .ctrl-group { display: flex; align-items: center; gap: 8px; }
 
-    /* Chat Sidebar */
+    /* Chat Sidebar (PC + Portrait Mobile) */
     .chat-sidebar { width: 330px; background: var(--bg-sidebar); border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; flex-shrink: 0; }
-    .chat-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .chat-header { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
     .chat-header-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
 
-    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
     .bubble-wrap { display: flex; flex-direction: column; max-width: 86%; }
     .bubble-wrap.me { align-self: flex-end; align-items: flex-end; }
-    .bubble-name { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+    .bubble-name { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; font-weight: 600; }
     .bubble-name.host { color: var(--accent-gold); }
-    .bubble { background: #1e2536; color: #f8fafc; padding: 9px 13px; border-radius: 14px 14px 14px 4px; font-size: 13px; line-height: 1.35; word-break: break-word; }
+    .bubble { background: #1e2536; color: #f8fafc; padding: 8px 12px; border-radius: 14px 14px 14px 4px; font-size: 13px; line-height: 1.35; word-break: break-word; }
     .bubble-wrap.me .bubble { background: #2563eb; border-radius: 14px 14px 4px 14px; }
-    .sys-pill { align-self: center; font-size: 11px; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 4px 12px; border-radius: 12px; text-align: center; }
+    .sys-pill { align-self: center; font-size: 11px; color: var(--text-muted); background: rgba(255,255,255,0.06); padding: 4px 12px; border-radius: 12px; text-align: center; }
 
     .react-strip { padding: 8px 12px 0; display: flex; justify-content: space-around; border-top: 1px solid var(--border); }
     .react-emoji { background: rgba(255,255,255,0.06); border: none; font-size: 17px; padding: 5px 10px; border-radius: 12px; cursor: pointer; }
     .chat-footer { padding: 10px 12px 12px; display: flex; gap: 8px; align-items: center; }
     .chat-footer input { flex: 1; background: #1a202e; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none; }
     .chat-footer button { background: var(--accent-red); border: none; color: #fff; width: 38px; height: 38px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+
+    /* FULLSCREEN OVERLAY CHAT (Works in Phone Landscape / Fullscreen!) */
+    .video-stage.is-fullscreen .fullscreen-chat-overlay { display: flex; }
+    .fullscreen-chat-overlay { display: none; position: absolute; right: 14px; bottom: 58px; width: 255px; max-width: 60vw; max-height: 46vh; flex-direction: column; justify-content: flex-end; z-index: 35; pointer-events: none; }
+    .fullscreen-chat-overlay.fs-chat-hidden { display: none !important; }
+    .fs-msgs { overflow-y: auto; display: flex; flex-direction: column; gap: 4px; padding-bottom: 6px; mask-image: linear-gradient(to bottom, transparent 0%, black 25%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%); pointer-events: auto; scrollbar-width: none; }
+    .fs-msgs::-webkit-scrollbar { display: none; }
+    .fs-msg-line { font-size: 12px; line-height: 1.3; text-shadow: 0 1px 3px #000, 0 0 6px #000; word-break: break-word; }
+    .fs-msg-line b { color: #90caf9; margin-right: 4px; }
+    .fs-msg-line.host b { color: var(--accent-gold); }
+    .fs-input-row { pointer-events: auto; display: flex; gap: 6px; align-items: center; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.2); border-radius: 16px; padding: 4px 8px; }
+    .fs-input-row input { flex: 1; background: transparent; border: none; color: #fff; font-size: 12px; outline: none; }
+    .fs-input-row button { background: none; border: none; color: var(--accent-gold); font-size: 14px; cursor: pointer; }
 
     .float-emoji { position: absolute; bottom: 70px; right: 28px; font-size: 30px; pointer-events: none; z-index: 40; animation: riseUp 2.3s ease-out forwards; }
     @keyframes riseUp {
@@ -141,13 +163,27 @@
       .lobby-main { padding: 14px 14px 76px; }
       .theater { flex-direction: column; }
       .video-stage { flex: none; height: 42vh; width: 100%; }
-      .video-stage.mobile-full { height: 100vh; }
+      .video-stage.is-fullscreen { height: 100vh !important; width: 100vw !important; }
       .chat-sidebar { width: 100%; flex: 1; border-left: none; border-top: 1px solid var(--border); }
-      .video-stage.mobile-full + .chat-sidebar { display: none; }
+      .video-stage.is-fullscreen + .chat-sidebar { display: none !important; }
     }
   </style>
 </head>
 <body>
+
+  <!-- ================= GUEST AUTO-INVITE MODAL ================= -->
+  <div class="invite-modal" id="inviteModal">
+    <div class="invite-card">
+      <div class="live-pill">● LIVE WATCH PARTY</div>
+      <h2 style="font-size:18px;" id="inviteHostTitle">Joining Cinema Room</h2>
+      <div class="stream-preview-box">
+        <small>NOW STREAMING</small>
+        <strong id="inviteMoviePreview">Connecting to host stream...</strong>
+      </div>
+      <input type="text" id="guestEntryName" class="field-input" style="text-align:center;" placeholder="Enter your name to join..." maxlength="18">
+      <button class="btn-gold" style="width:100%;justify-content:center;" onclick="confirmGuestJoin()">▶ Join & Watch Together</button>
+    </div>
+  </div>
 
   <!-- ================= 1. CINEMA LOBBY ================= -->
   <div class="app-shell" id="lobbyView">
@@ -157,7 +193,7 @@
         <div class="nav-label">Menu</div>
         <div class="nav-group">
           <button class="nav-item active" onclick="scrollToSec('heroSec')">🏠 Home Lobby</button>
-          <button class="nav-item" onclick="scrollToSec('createSec')">🎥 Host Room</button>
+          <button class="nav-item" onclick="scrollToSec('createSec')">🎥 Multi-Room Host</button>
           <button class="nav-item" onclick="document.getElementById('joinCodeInput').focus()">🔑 Join by Code</button>
         </div>
       </div>
@@ -184,49 +220,69 @@
       </div>
 
       <section class="hero-banner" id="heroSec">
-        <span class="hero-tag">★ PRIVATE WATCH PARTY</span>
-        <h1>Watch Together on Phone & PC</h1>
-        <p>Synced movie streaming with live split-screen chat, .srt/.vtt subtitles, and floating reactions.</p>
+        <span class="hero-tag">★ MULTI-ROOM WATCH PARTY</span>
+        <h1>Stream Multiple Rooms Simultaneously</h1>
+        <p>Host different movies in separate rooms at the same time, switch subtitles (.SRT/.VTT), and chat even in phone fullscreen.</p>
         <div class="hero-actions">
-          <button class="btn-gold" onclick="startHostingRoom()">▶ Start Watch Party</button>
+          <button class="btn-gold" onclick="startHostingRoom()">▶ Create New Room</button>
           <button class="btn-glass" onclick="document.getElementById('joinCodeInput').focus()">🔗 Enter Room Code</button>
         </div>
       </section>
 
       <div class="section-title" id="createSec">
-        <span>🍿 Quick Launch Cinema</span>
-        <span style="font-size:12px;color:var(--text-muted);">Phone & PC Synced</span>
+        <span>🍿 Multi-Stream Rooms</span>
+        <span style="font-size:12px;color:var(--text-muted);">Open new tab for 2nd simultaneous movie</span>
       </div>
 
-      <div class="cards-grid">
+      <div class="cards-grid" id="roomsGrid">
         <div class="room-card">
           <h3>🎥 Create Private Room</h3>
-          <p>Start a synced theater room and get a clean shareable link & room code.</p>
-          <input type="text" id="customRoomName" class="field-input" placeholder="Custom room code (e.g. farhan)">
-          <button class="btn-gold" style="width:100%;justify-content:center;" onclick="startHostingRoom()">Create & Enter Room</button>
+          <p>Each custom room code runs its own independent movie stream & chat.</p>
+          <input type="text" id="customRoomName" class="field-input" placeholder="Room code (e.g. farhan1, room2)">
+          <button class="btn-gold" style="width:100%;justify-content:center;" onclick="startHostingRoom()">Start Streaming Room</button>
         </div>
 
         <div class="room-card">
-          <h3>🎟️ Join Friend's Room</h3>
-          <p>Paste the Room Code your friend shared with you to enter their cinema.</p>
-          <input type="text" id="cardRoomCode" class="field-input" placeholder="e.g. farhan">
-          <button class="btn-glass" style="width:100%;" onclick="joinByCode(document.getElementById('cardRoomCode').value)">Join Cinema</button>
+          <h3>🎟️ Join Friend's Stream</h3>
+          <p>Enter the room code to see what's streaming and join with your name.</p>
+          <input type="text" id="cardRoomCode" class="field-input" placeholder="e.g. farhan1">
+          <button class="btn-glass" style="width:100%;" onclick="openGuestInvitePreview(document.getElementById('cardRoomCode').value)">Join Cinema</button>
         </div>
 
         <div class="room-card">
-          <h3>⚡ Direct MP4 Cinema</h3>
-          <p>Best for PC + Phone! Paste any direct <code>.mp4</code> URL for instant HD playback.</p>
+          <h3>⚡ Direct MP4 Stream</h3>
+          <p>Paste a direct <code>.mp4</code> link to launch an instant HD room for Phone & PC.</p>
           <input type="text" id="quickMp4Url" class="field-input" placeholder="https://.../movie.mp4">
-          <button class="btn-glass" style="width:100%;" onclick="startWithDirectUrl()">Launch with Link</button>
+          <button class="btn-glass" style="width:100%;" onclick="startWithDirectUrl()">Launch HD Room</button>
         </div>
       </div>
     </main>
 
     <nav class="mobile-nav">
       <button class="active" onclick="scrollToSec('heroSec')">🏠<span>Lobby</span></button>
-      <button onclick="startHostingRoom()">🎥<span>Host</span></button>
+      <button onclick="startHostingRoom()">🎥<span>New Room</span></button>
       <button onclick="document.getElementById('joinCodeInput').focus()">🔑<span>Join Code</span></button>
     </nav>
+  </div>
+
+  <!-- ================= TOP-LEVEL POPOVERS (SUBTITLES + VIEWERS) ================= -->
+  <div class="floating-popover" id="trackPopover">
+    <div class="pop-head">
+      <span>💬 Subtitles & Audio</span>
+      <button class="pop-close" onclick="closePopovers()">✕</button>
+    </div>
+    <button class="track-opt" id="ccToggleBtn" onclick="toggleSubtitles()">CC: OFF (Click to Toggle)</button>
+    <button class="track-opt" onclick="document.getElementById('subFileInput').click()">📂 Upload .SRT / .VTT File</button>
+    <div class="pop-head" style="margin-top:4px;"><span>🎧 Audio Language</span></div>
+    <div id="audioTracksList"></div>
+  </div>
+
+  <div class="floating-popover" id="viewersPopover">
+    <div class="pop-head">
+      <span>👁 Online in Room</span>
+      <button class="pop-close" onclick="closePopovers()">✕</button>
+    </div>
+    <div id="viewersListBox" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;"></div>
   </div>
 
   <!-- ================= 2. WATCH PARTY THEATER ================= -->
@@ -236,15 +292,15 @@
       <input type="file" id="localFile" accept="video/*,.mp4,.mkv" style="display:none;" onchange="loadLocalFile(this)">
       <input type="file" id="subFileInput" accept=".vtt,.srt" style="display:none;" onchange="loadSubtitleFile(this)">
 
-      <button class="guest-tap-btn" id="guestTapBtn" onclick="forceGuestPlay()">🔊 Tap to Unmute & Sync Video</button>
+      <button class="guest-tap-btn" id="guestTapBtn" onclick="forceGuestPlay()">🔊 Tap to Unmute & Play</button>
 
-      <!-- Track / Subtitle Popover -->
-      <div class="track-popover" id="trackPopover">
-        <h4>💬 Subtitles (CC)</h4>
-        <button class="track-opt" id="ccToggleBtn" onclick="toggleSubtitles()">CC: OFF</button>
-        <button class="track-opt" onclick="document.getElementById('subFileInput').click()">📂 Load .SRT / .VTT File</button>
-        <h4 style="margin-top:6px;">🎧 Audio Language Track</h4>
-        <div id="audioTracksList"><div style="font-size:11px;color:#94a3b8;">Checking audio tracks...</div></div>
+      <!-- Fullscreen Overlay Chat (Visible when phone/PC is fullscreen!) -->
+      <div class="fullscreen-chat-overlay" id="fsChatOverlay">
+        <div class="fs-msgs" id="fsMessages"></div>
+        <div class="fs-input-row">
+          <input type="text" id="fsChatInput" placeholder="Chat in fullscreen..." onkeydown="if(event.key==='Enter') sendFsMsg()">
+          <button onclick="sendFsMsg()">➤</button>
+        </div>
       </div>
 
       <div class="hud" id="hud">
@@ -254,9 +310,10 @@
             <div class="now-title" id="nowTitle">Waiting for movie...</div>
           </div>
           <div class="hud-right">
-            <span class="pill-badge" id="roomCodeBadge" onclick="copyInvite()" style="cursor:pointer;">Code: ---</span>
-            <span class="pill-badge" id="viewerBadge">👁 1</span>
-            <button class="icon-btn" id="ccBtn" onclick="togglePopover()">💬 CC / 🎧</button>
+            <span class="pill-badge" id="roomCodeBadge" onclick="copyInvite()">Code: ---</span>
+            <span class="pill-badge" id="viewerBadge" onclick="toggleViewersPopover()">👁 1</span>
+            <button class="icon-btn" onclick="toggleTrackPopover()">💬 CC / 🎧</button>
+            <button class="icon-btn" id="fsChatToggleBtn" style="display:none;" onclick="toggleFsChat()">💬</button>
             <button class="icon-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
             <button class="icon-btn" id="openSourceBtn" style="display:none;" onclick="toggleSourceModal()">📁</button>
           </div>
@@ -264,10 +321,10 @@
 
         <div class="source-modal" id="sourceModal" style="display:none;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="font-size:14px;">🎬 Select Movie</strong>
-            <button class="btn-glass" style="padding:5px 10px;font-size:11px;" onclick="copyInvite()">📋 Copy Link</button>
+            <strong style="font-size:14px;">🎬 Stream Movie</strong>
+            <button class="btn-glass" style="padding:5px 10px;font-size:11px;" onclick="copyInvite()">📋 Copy Invite Link</button>
           </div>
-          <button class="btn-gold" style="width:100%;justify-content:center;" onclick="document.getElementById('localFile').click()">📂 Choose Movie (.MP4 recommended)</button>
+          <button class="btn-gold" style="width:100%;justify-content:center;" onclick="document.getElementById('localFile').click()">📂 Select Movie from Device</button>
           <div style="display:flex;gap:6px;">
             <input type="text" id="theaterUrlInput" class="field-input" placeholder="Paste direct .mp4 URL...">
             <button class="btn-gold" onclick="playFromTheaterUrl()">Play</button>
@@ -289,10 +346,13 @@
           <div class="controls-row">
             <div class="ctrl-group">
               <button class="icon-btn" onclick="copyInvite()">🔗 Invite</button>
+              <button class="icon-btn" onclick="sendReact('😂')">😂</button>
+              <button class="icon-btn" onclick="sendReact('❤️')">❤️</button>
+              <button class="icon-btn" onclick="sendReact('🔥')">🔥</button>
             </div>
             <div class="ctrl-group">
               <button class="icon-btn" onclick="toggleZoom()">⛶ Crop</button>
-              <button class="icon-btn" onclick="toggleTheaterFullscreen()">⛶ Full</button>
+              <button class="icon-btn" onclick="toggleTheaterFullscreen()">⛶ Fullscreen</button>
             </div>
           </div>
         </div>
@@ -365,160 +425,52 @@
     const sourceModal = document.getElementById('sourceModal');
     const guestTapBtn = document.getElementById('guestTapBtn');
     const trackPopover = document.getElementById('trackPopover');
+    const viewersPopover = document.getElementById('viewersPopover');
 
     let peer = null;
     let hostConn = null;
     let guestConns = [];
+    let viewersList = [];
     let isHost = false;
     let roomId = '';
-    let roomState = { mode: '', url: '', title: '', time: 0, isPlaying: false, vttText: '' };
+    let roomState = { mode: '', url: '', title: '', time: 0, isPlaying: false, vttText: '', hostName: myName };
     let isRemote = false;
     let hasMovie = false;
     let hudTimer;
     let pendingDirectUrl = '';
     let ccEnabled = false;
 
+    // If opened via invite link (#roomcode), probe host stream & show guest name card
     if (initialRoom) {
-      if (!localStorage.getItem('mx_user_name')) myName = 'Guest_' + Math.floor(10 + Math.random() * 89);
-      joinByCode(initialRoom);
+      openGuestInvitePreview(initialRoom);
     }
 
-    function startHostingRoom(directUrl = '') {
-      isHost = true;
-      pendingDirectUrl = directUrl;
-      const custom = document.getElementById('customRoomName').value.trim().replace(/[^a-zA-Z0-9-_]/g, '');
-      roomId = custom || ('mx-' + Math.random().toString(36).substring(2, 7));
-      openTheater();
-      initHostPeer();
-    }
-
-    function startWithDirectUrl() {
-      const url = document.getElementById('quickMp4Url').value.trim();
-      if (!url) return alert('Paste a direct .mp4 link first');
-      startHostingRoom(url);
-    }
-
-    function joinFromInput() {
-      const raw = document.getElementById('joinCodeInput').value.trim();
-      if (!raw) return;
-      if (raw.includes('#')) { joinByCode(raw.split('#')[1]); return; }
-      if (raw.includes('room=')) {
-        try { joinByCode(new URL(raw).searchParams.get('room')); return; } catch (e) {}
-      }
-      joinByCode(raw);
-    }
-
-    function joinByCode(code) {
+    function openGuestInvitePreview(code) {
       const clean = String(code || '').trim();
       if (!clean) return;
       isHost = false;
       roomId = clean;
-      openTheater();
-      initGuestPeer();
-    }
+      document.getElementById('inviteModal').style.display = 'flex';
+      document.getElementById('guestEntryName').value = localStorage.getItem('mx_user_name') || '';
+      document.getElementById('inviteHostTitle').textContent = `Room: #${roomId}`;
+      document.getElementById('inviteMoviePreview').textContent = 'Checking live stream...';
 
-    function openTheater() {
-      document.getElementById('lobbyView').style.display = 'none';
-      document.getElementById('theaterView').classList.add('active');
-      document.getElementById('roomCodeBadge').textContent = `Code: ${roomId}`;
-      document.getElementById('chatMessages').innerHTML = '';
-
-      if (isHost) {
-        document.getElementById('openSourceBtn').style.display = 'flex';
-        sourceModal.style.display = 'flex';
-        seekBar.disabled = false;
-      } else {
-        document.getElementById('openSourceBtn').style.display = 'none';
-        sourceModal.style.display = 'none';
-        seekBar.disabled = true;
-      }
-    }
-
-    function leaveRoom() {
-      if (peer) { peer.destroy(); peer = null; }
-      player.pause();
-      player.src = '';
-      player.srcObject = null;
-      hasMovie = false;
-      guestConns = [];
-      document.getElementById('theaterView').classList.remove('active');
-      document.getElementById('lobbyView').style.display = 'flex';
-      window.history.replaceState({}, '', window.location.pathname);
-    }
-
-    function getActiveCaptureStream() {
-      if (!player.src) return null;
-      return player.captureStream ? player.captureStream(30) : (player.mozCaptureStream ? player.mozCaptureStream(30) : null);
-    }
-
-    function initHostPeer() {
-      peer = new Peer(roomId, peerConfig);
-      peer.on('open', () => {
-        addSysMsg(`Room "${roomId}" live! Share link/code with friends.`);
-        updateCount();
-        if (pendingDirectUrl) {
-          const title = pendingDirectUrl.split('/').pop().split('?')[0] || 'Movie';
-          playDirectUrl(pendingDirectUrl, title);
-          pendingDirectUrl = '';
-        }
-      });
-
-      peer.on('error', (err) => {
-        if (err.type === 'unavailable-id') {
-          alert('Room code already taken. Try another name.');
-          leaveRoom();
-        }
-      });
-
-      peer.on('connection', (conn) => {
-        guestConns.push(conn);
-        conn.on('open', () => {
-          updateCount();
-          if (roomState.vttText) conn.send({ type: 'subtitle', vtt: roomState.vttText });
-          if (roomState.mode === 'url' && roomState.url) {
-            conn.send({ type: 'sync-state', ...roomState, time: player.currentTime, isPlaying: !player.paused });
-          } else if (roomState.mode === 'stream' && hasMovie) {
-            conn.send({ type: 'stream-meta', title: roomState.title });
-            const freshStream = getActiveCaptureStream();
-            if (freshStream) {
-              setTimeout(() => peer.call(conn.peer, freshStream), 500);
-            }
-          }
-        });
-
-        conn.on('data', (data) => {
-          if (data.type === 'join') {
-            conn.guestName = data.name || 'Guest';
-            broadcast({ type: 'sys', text: `${conn.guestName} joined` }, true);
-          } else if (data.type === 'request-stream' && roomState.mode === 'stream' && hasMovie) {
-            const freshStream = getActiveCaptureStream();
-            if (freshStream) peer.call(conn.peer, freshStream);
-          } else if (data.type === 'chat') {
-            broadcast({ type: 'chat', user: conn.guestName || 'Guest', text: data.text, isHost: false }, true);
-          } else if (data.type === 'reaction') {
-            broadcast({ type: 'reaction', emoji: data.emoji }, true);
-          }
-        });
-
-        conn.on('close', () => {
-          guestConns = guestConns.filter(c => c !== conn);
-          updateCount();
-          if (conn.guestName) broadcast({ type: 'sys', text: `${conn.guestName} left` }, true);
-        });
-      });
-    }
-
-    function initGuestPeer() {
-      addSysMsg(`Connecting to room "${roomId}"...`);
+      if (peer) peer.destroy();
       peer = new Peer(peerConfig);
       peer.on('open', () => {
         hostConn = peer.connect(roomId, { reliable: true });
         hostConn.on('open', () => {
-          hostConn.send({ type: 'join', name: myName });
-          addSysMsg('Connected to cinema!');
+          hostConn.send({ type: 'probe' });
         });
-        hostConn.on('data', handleGuestData);
-        hostConn.on('close', () => addSysMsg('Host ended the watch party'));
+        hostConn.on('data', (data) => {
+          if (data.type === 'room-info') {
+            document.getElementById('inviteHostTitle').textContent = `${data.hostName} is hosting`;
+            document.getElementById('inviteMoviePreview').textContent = data.title ? `🎬 ${data.title}` : '⏳ Selecting a movie...';
+          } else {
+            handleGuestData(data);
+          }
+        });
+        hostConn.on('close', () => addSysMsg('Host ended the stream'));
       });
 
       peer.on('call', (call) => {
@@ -539,23 +491,176 @@
       });
     }
 
+    function confirmGuestJoin() {
+      const typed = document.getElementById('guestEntryName').value.trim();
+      myName = typed || ('Guest_' + Math.floor(10 + Math.random() * 89));
+      localStorage.setItem('mx_user_name', myName);
+      updateProfileUI();
+      document.getElementById('inviteModal').style.display = 'none';
+      openTheater();
+      if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'join', name: myName });
+        addSysMsg(`Joined as ${myName}`);
+      }
+      forceGuestPlay();
+    }
+
+    function startHostingRoom(directUrl = '') {
+      isHost = true;
+      pendingDirectUrl = directUrl;
+      const custom = document.getElementById('customRoomName').value.trim().replace(/[^a-zA-Z0-9-_]/g, '');
+      roomId = custom || ('mx-' + Math.random().toString(36).substring(2, 7));
+      roomState.hostName = myName;
+      window.location.hash = roomId;
+      openTheater();
+      initHostPeer();
+    }
+
+    function startWithDirectUrl() {
+      const url = document.getElementById('quickMp4Url').value.trim();
+      if (!url) return alert('Paste a direct .mp4 link first');
+      startHostingRoom(url);
+    }
+
+    function joinFromInput() {
+      const raw = document.getElementById('joinCodeInput').value.trim();
+      if (!raw) return;
+      if (raw.includes('#')) { openGuestInvitePreview(raw.split('#')[1]); return; }
+      if (raw.includes('room=')) {
+        try { openGuestInvitePreview(new URL(raw).searchParams.get('room')); return; } catch (e) {}
+      }
+      openGuestInvitePreview(raw);
+    }
+
+    function openTheater() {
+      document.getElementById('lobbyView').style.display = 'none';
+      document.getElementById('theaterView').classList.add('active');
+      document.getElementById('roomCodeBadge').textContent = `Code: ${roomId}`;
+      document.getElementById('chatMessages').innerHTML = '';
+      document.getElementById('fsMessages').innerHTML = '';
+
+      if (isHost) {
+        document.getElementById('openSourceBtn').style.display = 'flex';
+        sourceModal.style.display = 'flex';
+        seekBar.disabled = false;
+      } else {
+        document.getElementById('openSourceBtn').style.display = 'none';
+        sourceModal.style.display = 'none';
+        seekBar.disabled = true;
+      }
+    }
+
+    function leaveRoom() {
+      if (peer) { peer.destroy(); peer = null; }
+      player.pause();
+      player.src = '';
+      player.srcObject = null;
+      hasMovie = false;
+      guestConns = [];
+      closePopovers();
+      document.getElementById('inviteModal').style.display = 'none';
+      document.getElementById('theaterView').classList.remove('active');
+      document.getElementById('lobbyView').style.display = 'flex';
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+
+    function getActiveCaptureStream() {
+      if (!player.src) return null;
+      return player.captureStream ? player.captureStream(30) : (player.mozCaptureStream ? player.mozCaptureStream(30) : null);
+    }
+
+    function initHostPeer() {
+      peer = new Peer(roomId, peerConfig);
+      peer.on('open', () => {
+        addSysMsg(`Room #${roomId} is live! Share invite link with friends.`);
+        syncViewersList();
+        if (pendingDirectUrl) {
+          const title = pendingDirectUrl.split('/').pop().split('?')[0] || 'Movie';
+          playDirectUrl(pendingDirectUrl, title);
+          pendingDirectUrl = '';
+        }
+      });
+
+      peer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          alert('Room code already active! Choose a different room code.');
+          leaveRoom();
+        }
+      });
+
+      peer.on('connection', (conn) => {
+        guestConns.push(conn);
+        conn.on('open', () => {
+          conn.send({ type: 'room-info', hostName: myName, title: roomState.title, mode: roomState.mode });
+          if (roomState.vttText) conn.send({ type: 'subtitle', vtt: roomState.vttText });
+          if (roomState.mode === 'url' && roomState.url) {
+            conn.send({ type: 'sync-state', ...roomState, time: player.currentTime, isPlaying: !player.paused });
+          } else if (roomState.mode === 'stream' && hasMovie) {
+            conn.send({ type: 'stream-meta', title: roomState.title });
+            const freshStream = getActiveCaptureStream();
+            if (freshStream) setTimeout(() => peer.call(conn.peer, freshStream), 500);
+          }
+          syncViewersList();
+        });
+
+        conn.on('data', (data) => {
+          if (data.type === 'probe') {
+            conn.send({ type: 'room-info', hostName: myName, title: roomState.title, mode: roomState.mode });
+          } else if (data.type === 'join') {
+            conn.guestName = data.name || 'Guest';
+            syncViewersList();
+            broadcast({ type: 'sys', text: `${conn.guestName} joined the stream` }, true);
+          } else if (data.type === 'request-stream' && roomState.mode === 'stream' && hasMovie) {
+            const freshStream = getActiveCaptureStream();
+            if (freshStream) peer.call(conn.peer, freshStream);
+          } else if (data.type === 'chat') {
+            broadcast({ type: 'chat', user: conn.guestName || 'Guest', text: data.text, isHost: false }, true);
+          } else if (data.type === 'reaction') {
+            broadcast({ type: 'reaction', emoji: data.emoji }, true);
+          }
+        });
+
+        conn.on('close', () => {
+          guestConns = guestConns.filter(c => c !== conn);
+          syncViewersList();
+          if (conn.guestName) broadcast({ type: 'sys', text: `${conn.guestName} left` }, true);
+        });
+      });
+    }
+
+    function syncViewersList() {
+      const list = [{ name: myName, isHost: true }];
+      guestConns.forEach(c => {
+        if (c.guestName) list.push({ name: c.guestName, isHost: false });
+      });
+      viewersList = list;
+      renderViewersList();
+      broadcast({ type: 'viewers', list }, false);
+    }
+
+    function renderViewersList() {
+      document.getElementById('viewerBadge').textContent = `👁 ${viewersList.length}`;
+      const box = document.getElementById('viewersListBox');
+      box.innerHTML = '';
+      viewersList.forEach(v => {
+        const row = document.createElement('div');
+        row.className = 'viewer-row';
+        row.innerHTML = `<span>${escapeHTML(v.name)}</span><span style="color:${v.isHost ? '#f5c518' : '#4ade80'};font-size:11px;font-weight:700;">${v.isHost ? 'HOST' : 'LIVE'}</span>`;
+        box.appendChild(row);
+      });
+    }
+
     function broadcast(msg, includeSelf = false) {
       if (includeSelf) handleIncomingMsg(msg);
       guestConns.forEach(c => { if (c.open) c.send(msg); });
-    }
-
-    function updateCount() {
-      const total = guestConns.length + 1;
-      document.getElementById('viewerBadge').textContent = `👁 ${total}`;
-      broadcast({ type: 'count', count: total }, false);
     }
 
     function copyInvite() {
       const base = window.location.origin + window.location.pathname;
       const link = `${base}#${roomId}`;
       navigator.clipboard.writeText(link).then(() => {
-        addSysMsg(`Link copied: ${link}`);
-      }).catch(() => prompt('Copy link:', link));
+        addSysMsg(`Invite link copied: ${link}`);
+      }).catch(() => prompt('Copy invite link:', link));
     }
 
     function loadLocalFile(input) {
@@ -576,9 +681,7 @@
         refreshAudioTracks();
         const stream = getActiveCaptureStream();
         broadcast({ type: 'stream-meta', title: file.name }, false);
-        if (stream) {
-          guestConns.forEach(c => peer.call(c.peer, stream));
-        }
+        if (stream) guestConns.forEach(c => peer.call(c.peer, stream));
       }).catch(() => {});
       resetHudTimer();
     }
@@ -607,7 +710,7 @@
     }
 
     function handleGuestData(data) {
-      if (['chat', 'sys', 'reaction', 'count'].includes(data.type)) {
+      if (['chat', 'sys', 'reaction', 'viewers'].includes(data.type)) {
         handleIncomingMsg(data);
         return;
       }
@@ -617,12 +720,14 @@
       } else if (data.type === 'stream-meta') {
         hasMovie = true;
         document.getElementById('nowTitle').textContent = data.title || 'Live Stream';
+        document.getElementById('inviteMoviePreview').textContent = `🎬 ${data.title}`;
         if (!player.srcObject && hostConn) hostConn.send({ type: 'request-stream' });
       } else if (data.type === 'url') {
         hasMovie = true;
         player.srcObject = null;
         player.src = data.url;
         document.getElementById('nowTitle').textContent = data.title || 'Movie';
+        document.getElementById('inviteMoviePreview').textContent = `🎬 ${data.title}`;
         tryGuestPlay();
       } else if (data.type === 'play') {
         if (!player.srcObject && Math.abs(player.currentTime - data.time) > 0.8) player.currentTime = data.time;
@@ -640,22 +745,38 @@
         player.srcObject = null;
         player.src = data.url;
         document.getElementById('nowTitle').textContent = data.title || 'Movie';
+        document.getElementById('inviteMoviePreview').textContent = `🎬 ${data.title}`;
         player.currentTime = data.time;
         if (data.isPlaying) tryGuestPlay();
       }
     }
 
-    /* ================= SUBTITLES (.SRT -> .VTT) & AUDIO TRACKS ================= */
-    function togglePopover() {
+    /* ================= POPOVERS: SUBTITLES, AUDIO & VIEWERS ================= */
+    function closePopovers() {
+      trackPopover.style.display = 'none';
+      viewersPopover.style.display = 'none';
+    }
+
+    function toggleTrackPopover() {
       const open = trackPopover.style.display === 'flex';
-      trackPopover.style.display = open ? 'none' : 'flex';
-      if (!open) refreshAudioTracks();
+      closePopovers();
+      if (!open) {
+        trackPopover.style.display = 'flex';
+        refreshAudioTracks();
+      }
+    }
+
+    function toggleViewersPopover() {
+      const open = viewersPopover.style.display === 'flex';
+      closePopovers();
+      if (!open) {
+        viewersPopover.style.display = 'flex';
+        renderViewersList();
+      }
     }
 
     function srtToVtt(srt) {
-      return 'WEBVTT\n\n' + srt
-        .replace(/\r+/g, '')
-        .replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
+      return 'WEBVTT\n\n' + srt.replace(/\r+/g, '').replace(/(\d{2}:\d{2}:\d{2}),(\d{3})/g, '$1.$2');
     }
 
     function loadSubtitleFile(input) {
@@ -669,7 +790,7 @@
         if (isHost) {
           roomState.vttText = content;
           broadcast({ type: 'subtitle', vtt: content }, false);
-          addSysMsg(`Subtitles loaded & synced: ${file.name}`);
+          addSysMsg(`Subtitles synced: ${file.name}`);
         }
       };
       reader.readAsText(file);
@@ -712,7 +833,7 @@
       const box = document.getElementById('audioTracksList');
       const tracks = player.audioTracks;
       if (!tracks || tracks.length <= 1) {
-        box.innerHTML = `<div style="font-size:11px;color:#94a3b8;line-height:1.4;">Default audio active. To switch dual-audio tracks in Chrome/Edge, enable <b>Experimental Web Platform features</b> in <code>chrome://flags</code>.</div>`;
+        box.innerHTML = `<div style="font-size:11px;color:#94a3b8;line-height:1.4;">Single/default audio track active. Dual-audio `.mkv` switching requires Chrome flag <code>#enable-experimental-web-platform-features</code>.</div>`;
         return;
       }
       box.innerHTML = '';
@@ -732,7 +853,7 @@
     function handleIncomingMsg(data) {
       if (data.type === 'chat') addChatBubble(data.user, data.text, data.isHost);
       else if (data.type === 'sys') addSysMsg(data.text);
-      else if (data.type === 'count') document.getElementById('viewerBadge').textContent = `👁 ${data.count}`;
+      else if (data.type === 'viewers') { viewersList = data.list; renderViewersList(); }
       else if (data.type === 'reaction') spawnFloatingEmoji(data.emoji);
     }
 
@@ -769,12 +890,7 @@
       });
     }
 
-    function togglePlay() {
-      if (!isHost) return;
-      if (player.paused) player.play();
-      else player.pause();
-      resetHudTimer();
-    }
+    function togglePlay() { if (isHost) { player.paused ? player.play() : player.pause(); resetHudTimer(); } }
 
     function skip(sec) {
       if (!isHost) return;
@@ -816,6 +932,15 @@
       inp.value = '';
     }
 
+    function sendFsMsg() {
+      const inp = document.getElementById('fsChatInput');
+      const text = inp.value.trim();
+      if (!text) return;
+      if (isHost) broadcast({ type: 'chat', user: myName, text, isHost: true }, true);
+      else if (hostConn && hostConn.open) hostConn.send({ type: 'chat', text });
+      inp.value = '';
+    }
+
     function sendReact(emoji) {
       if (isHost) broadcast({ type: 'reaction', emoji }, true);
       else if (hostConn && hostConn.open) hostConn.send({ type: 'reaction', emoji });
@@ -832,6 +957,7 @@
     }
 
     function addChatBubble(user, text, hostFlag) {
+      // 1. Sidebar Chat
       const box = document.getElementById('chatMessages');
       const isMe = user === myName;
       const wrap = document.createElement('div');
@@ -839,6 +965,14 @@
       wrap.innerHTML = `<div class="bubble-name ${hostFlag ? 'host' : ''}">${escapeHTML(user)}${hostFlag ? ' ★' : ''}</div><div class="bubble">${escapeHTML(text)}</div>`;
       box.appendChild(wrap);
       box.scrollTop = box.scrollHeight;
+
+      // 2. Fullscreen Overlay Chat
+      const fsBox = document.getElementById('fsMessages');
+      const fsLine = document.createElement('div');
+      fsLine.className = 'fs-msg-line' + (hostFlag ? ' host' : '');
+      fsLine.innerHTML = `<b>${escapeHTML(user)}:</b>${escapeHTML(text)}`;
+      fsBox.appendChild(fsLine);
+      fsBox.scrollTop = fsBox.scrollHeight;
     }
 
     function addSysMsg(text) {
@@ -848,6 +982,14 @@
       div.textContent = text;
       box.appendChild(div);
       box.scrollTop = box.scrollHeight;
+
+      const fsBox = document.getElementById('fsMessages');
+      const fsLine = document.createElement('div');
+      fsLine.className = 'fs-msg-line';
+      fsLine.style.color = '#94a3b8';
+      fsLine.textContent = text;
+      fsBox.appendChild(fsLine);
+      fsBox.scrollTop = fsBox.scrollHeight;
     }
 
     function toggleMute() {
@@ -859,12 +1001,19 @@
 
     function toggleZoom() { player.classList.toggle('fill-screen'); resetHudTimer(); }
 
+    function toggleFsChat() {
+      document.getElementById('fsChatOverlay').classList.toggle('fs-chat-hidden');
+    }
+
     function toggleTheaterFullscreen() {
       const stage = document.getElementById('videoStage');
-      if (window.innerWidth <= 820) stage.classList.toggle('mobile-full');
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+      const isNowFs = stage.classList.toggle('is-fullscreen');
+      document.getElementById('fsChatToggleBtn').style.display = isNowFs ? 'flex' : 'none';
+
+      if (isNowFs) {
         if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
         else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
+        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
       } else {
         if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
@@ -875,12 +1024,13 @@
     function resetHudTimer() {
       clearTimeout(hudTimer);
       if (hasMovie && !player.paused && sourceModal.style.display !== 'flex') {
-        hudTimer = setTimeout(() => { hud.classList.add('hidden'); trackPopover.style.display = 'none'; }, 3500);
+        hudTimer = setTimeout(() => { hud.classList.add('hidden'); }, 3500);
       }
     }
 
     document.getElementById('videoStage').addEventListener('click', (e) => {
-      if (e.target.closest('button, input, .source-modal, .track-popover')) return;
+      if (e.target.closest('button, input, .source-modal, .fullscreen-chat-overlay')) return;
+      closePopovers();
       if (!isHost && (player.src || player.srcObject) && player.paused) forceGuestPlay();
       if (hud.classList.contains('hidden')) {
         hud.classList.remove('hidden');
@@ -888,7 +1038,6 @@
       } else if (hasMovie && sourceModal.style.display !== 'flex') {
         clearTimeout(hudTimer);
         hud.classList.add('hidden');
-        trackPopover.style.display = 'none';
       }
     });
 
