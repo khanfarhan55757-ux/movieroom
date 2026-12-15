@@ -5,225 +5,478 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=overlays-content">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <title>MX Watch Party</title>
+  <title>MX Cinema — Watch Party</title>
   <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; user-select: none; -webkit-tap-highlight-color: transparent; }
-    body, html { width: 100%; height: 100%; background: #000; color: #fff; overflow: hidden; }
+    :root {
+      --bg-main: #0b0e14;
+      --bg-sidebar: #11151f;
+      --bg-card: #161b28;
+      --bg-card-hover: #1e2536;
+      --accent-red: #e50914;
+      --accent-gold: #f5c518;
+      --accent-blue: #38bdf8;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.08);
+    }
 
-    .player-container { position: fixed; inset: 0; width: 100%; height: 100%; background: #000; display: flex; align-items: center; justify-content: center; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Inter, Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body, html { width: 100%; height: 100%; background: var(--bg-main); color: var(--text-main); overflow: hidden; }
+
+    /* ================= LOBBY VIEW (PHONE & PC RESPONSIVE) ================= */
+    .app-shell { display: flex; width: 100%; height: 100%; }
+
+    /* PC Left Sidebar */
+    .sidebar { width: 230px; background: var(--bg-sidebar); border-right: 1px solid var(--border); display: flex; flex-direction: column; justify-content: space-between; padding: 20px 14px; flex-shrink: 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; letter-spacing: 0.5px; color: #fff; padding: 0 8px 20px; }
+    .brand span { color: var(--accent-gold); }
+    .nav-group { display: flex; flex-direction: column; gap: 6px; }
+    .nav-label { font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); padding: 8px 10px 4px; }
+    .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 12px; border-radius: 12px; color: var(--text-muted); font-size: 14px; font-weight: 500; cursor: pointer; border: none; background: transparent; text-align: left; transition: 0.15s; }
+    .nav-item:hover, .nav-item.active { background: rgba(245, 197, 24, 0.14); color: var(--accent-gold); font-weight: 600; }
+
+    .user-badge { background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 10px 12px; display: flex; align-items: center; gap: 10px; }
+    .avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent-red), var(--accent-gold)); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #000; flex-shrink: 0; }
+    .user-meta { overflow: hidden; }
+    .user-meta div { font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .user-meta small { font-size: 11px; color: #4ade80; }
+
+    /* Main Lobby Content */
+    .lobby-main { flex: 1; overflow-y: auto; padding: 18px 24px 80px; display: flex; flex-direction: column; gap: 20px; }
+    .lobby-main::-webkit-scrollbar { width: 5px; }
+    .lobby-main::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    /* Top Search / Join Code Bar */
+    .top-search-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .code-search { flex: 1; min-width: 240px; max-width: 520px; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 6px 8px 6px 14px; display: flex; align-items: center; gap: 8px; }
+    .code-search input { flex: 1; background: transparent; border: none; color: #fff; font-size: 13px; outline: none; }
+    .code-search button { background: var(--accent-gold); color: #000; border: none; padding: 8px 16px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    /* Hero Banner */
+    .hero-banner { position: relative; border-radius: 20px; overflow: hidden; min-height: 210px; background: linear-gradient(110deg, #0f172a 15%, rgba(15,23,42,0.55) 60%, rgba(229,9,20,0.25) 100%), url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80') center/cover; border: 1px solid var(--border); padding: 24px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; }
+    .hero-tag { width: fit-content; background: rgba(245,197,24,0.2); color: var(--accent-gold); border: 1px solid rgba(245,197,24,0.35); padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+    .hero-banner h1 { font-size: 24px; font-weight: 800; line-height: 1.2; }
+    .hero-banner p { font-size: 13px; color: #cbd5e1; max-width: 480px; }
+    .hero-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+    .btn-gold { background: var(--accent-gold); color: #000; border: none; padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-glass { background: rgba(255,255,255,0.12); backdrop-filter: blur(8px); color: #fff; border: 1px solid rgba(255,255,255,0.18); padding: 10px 16px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+
+    /* Lobby Grid (Create Room + Quick Rooms) */
+    .section-title { font-size: 15px; font-weight: 700; color: #f1f5f9; display: flex; justify-content: space-between; align-items: center; }
+    .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+    .room-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 10px; transition: 0.15s; }
+    .room-card:hover { background: var(--bg-card-hover); border-color: rgba(255,255,255,0.16); }
+    .room-card h3 { font-size: 15px; font-weight: 700; }
+    .room-card p { font-size: 12px; color: var(--text-muted); line-height: 1.4; }
+    .field-input { width: 100%; background: rgba(0,0,0,0.35); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px; outline: none; }
+    .field-input:focus { border-color: var(--accent-gold); }
+
+    /* Mobile Bottom Nav */
+    .mobile-nav { display: none; position: fixed; bottom: 0; left: 0; right: 0; height: 58px; background: var(--bg-sidebar); border-top: 1px solid var(--border); justify-content: space-around; align-items: center; z-index: 30; }
+    .mobile-nav button { background: none; border: none; color: var(--text-muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; }
+    .mobile-nav button.active { color: var(--accent-gold); font-weight: 600; }
+
+    /* ================= THEATER VIEW (SPLIT SCREEN PC / FULL MOBILE) ================= */
+    .theater { display: none; position: fixed; inset: 0; background: #07090d; z-index: 50; flex-direction: row; }
+    .theater.active { display: flex; }
+
+    /* Left Video Stage */
+    .video-stage { flex: 1; position: relative; background: #000; display: flex; align-items: center; justify-content: center; overflow: hidden; }
     video { width: 100%; height: 100%; object-fit: contain; }
     video.fill-screen { object-fit: cover; }
 
-    .hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; transition: opacity 0.18s ease; z-index: 10; }
+    /* Video HUD Controls */
+    .hud { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; pointer-events: auto; transition: opacity 0.2s; z-index: 10; }
     .hud.hidden { opacity: 0; pointer-events: none; }
+    .hud-top { background: linear-gradient(to bottom, rgba(0,0,0,0.88), transparent); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hud-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .back-btn { background: rgba(229,9,20,0.2); border: 1px solid rgba(229,9,20,0.5); color: #ff6b6b; padding: 6px 12px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .now-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hud-right { display: flex; align-items: center; gap: 8px; }
+    .pill-badge { background: rgba(255,255,255,0.12); padding: 5px 10px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+    .icon-btn { background: rgba(255,255,255,0.14); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 14px; }
+    .icon-btn:hover { background: rgba(255,255,255,0.25); }
 
-    .top-bar { background: linear-gradient(to bottom, rgba(0,0,0,0.88) 0%, transparent 100%); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .movie-title { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #f8fafc; flex: 1; }
-    .viewer-pill { background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 14px; font-size: 11px; font-weight: 600; color: #e2e8f0; }
-    .top-actions { display: flex; align-items: center; gap: 8px; }
-    .icon-btn { background: rgba(255,255,255,0.13); border: none; color: #fff; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 15px; }
-    .icon-btn:active { background: rgba(255,255,255,0.3); transform: scale(0.95); }
+    /* Host Source Picker Overlay */
+    .source-modal { width: 340px; max-width: 90%; background: rgba(17,21,31,0.94); backdrop-filter: blur(14px); border: 1px solid rgba(255,255,255,0.14); border-radius: 18px; padding: 18px; display: flex; flex-direction: column; gap: 12px; margin: auto; box-shadow: 0 16px 40px rgba(0,0,0,0.8); }
+    .center-btns { display: none; align-items: center; justify-content: center; gap: 36px; margin: auto; }
+    .play-circle { width: 60px; height: 60px; border-radius: 50%; background: rgba(229,9,20,0.88); border: none; color: #fff; font-size: 22px; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 0 24px rgba(229,9,20,0.5); }
+    .skip-circle { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,0.55); border: 1px solid rgba(255,255,255,0.2); color: #fff; font-size: 12px; font-weight: 600; cursor: pointer; }
 
-    /* Setup / Movie Card */
-    .glass-card { width: 320px; max-width: 90vw; background: rgba(15, 23, 42, 0.9); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.15); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; margin: auto; box-shadow: 0 12px 32px rgba(0,0,0,0.75); }
-    .card-title { font-size: 14px; font-weight: 600; color: #f8fafc; display: flex; justify-content: space-between; align-items: center; }
-    .primary-btn { background: #2196f3; border: none; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: center; }
-    .primary-btn:active { opacity: 0.85; }
-    .secondary-btn { background: rgba(56,189,248,0.15); border: 1px solid rgba(56,189,248,0.4); color: #38bdf8; padding: 8px 12px; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .url-box { display: flex; gap: 6px; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.12); padding: 4px 6px; border-radius: 12px; }
-    .url-box input { background: transparent; border: none; color: #fff; font-size: 12px; padding: 6px 8px; outline: none; flex: 1; user-select: text; }
-    .url-box button { background: #2196f3; border: none; color: #fff; padding: 6px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; cursor: pointer; }
-
-    /* Guest Name Modal */
-    .name-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(6px); z-index: 40; display: none; align-items: center; justify-content: center; }
-    .name-card { background: #0f172a; border: 1px solid rgba(255,255,255,0.15); padding: 20px; border-radius: 18px; width: 280px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
-    .name-card input { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px; outline: none; text-align: center; user-select: text; }
-
-    .guest-tap-play { position: absolute; z-index: 15; background: rgba(33,150,243,0.95); color: #fff; padding: 12px 24px; border-radius: 25px; font-size: 14px; font-weight: 600; border: none; cursor: pointer; display: none; box-shadow: 0 4px 20px rgba(0,0,0,0.6); }
-
-    .center-controls { display: none; align-items: center; justify-content: center; gap: 38px; margin: auto; }
-    .play-btn { width: 58px; height: 58px; border-radius: 50%; background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.85); color: #fff; font-size: 20px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-    .skip-btn { width: 42px; height: 42px; border-radius: 50%; background: rgba(0,0,0,0.35); border: none; color: #fff; font-size: 12px; font-weight: 600; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-
-    .bottom-bar { background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, transparent 100%); padding: 10px 16px 12px; display: flex; flex-direction: column; gap: 6px; }
+    .hud-bottom { background: linear-gradient(to top, rgba(0,0,0,0.92), transparent); padding: 12px 18px 14px; display: flex; flex-direction: column; gap: 8px; }
     .seek-row { display: flex; align-items: center; gap: 10px; }
-    .time-text { font-size: 11px; font-variant-numeric: tabular-nums; color: #ccc; min-width: 38px; text-align: center; }
-    input[type="range"] { -webkit-appearance: none; flex: 1; height: 3px; background: rgba(255,255,255,0.3); border-radius: 2px; outline: none; }
-    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 13px; height: 13px; border-radius: 50%; background: #2196f3; cursor: pointer; }
+    .time-lbl { font-size: 11px; color: #cbd5e1; font-variant-numeric: tabular-nums; min-width: 40px; text-align: center; }
+    input[type="range"] { -webkit-appearance: none; flex: 1; height: 4px; background: rgba(255,255,255,0.28); border-radius: 4px; outline: none; }
+    input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-red); cursor: pointer; }
     input[type="range"]:disabled::-webkit-slider-thumb { display: none; }
 
-    .bottom-tools { display: flex; justify-content: space-between; align-items: center; }
-    .tool-group { display: flex; align-items: center; gap: 8px; }
-    .react-bar { display: flex; gap: 4px; background: rgba(255,255,255,0.1); padding: 3px 8px; border-radius: 18px; }
-    .react-btn { background: none; border: none; font-size: 15px; cursor: pointer; padding: 2px 4px; }
-    .react-btn:active { transform: scale(1.35); }
+    .controls-row { display: flex; justify-content: space-between; align-items: center; }
+    .ctrl-group { display: flex; align-items: center; gap: 8px; }
 
-    .floating-emoji { position: fixed; bottom: 75px; left: 24px; font-size: 26px; pointer-events: none; z-index: 35; animation: floatUp 2.2s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,0.6); }
-    @keyframes floatUp {
-      0% { transform: translateY(0) scale(0.7); opacity: 0; }
-      15% { opacity: 1; transform: translateY(-15px) scale(1.1); }
-      100% { transform: translateY(-190px) scale(0.95); opacity: 0; }
+    /* Right Split-Screen Chat Sidebar (Image 2 Style) */
+    .chat-sidebar { width: 330px; background: var(--bg-sidebar); border-left: 1px solid var(--border); display: flex; flex-direction: column; height: 100%; flex-shrink: 0; }
+    .chat-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .chat-header-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+
+    .chat-messages { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .chat-messages::-webkit-scrollbar { width: 4px; }
+    .chat-messages::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.15); border-radius: 4px; }
+
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 86%; }
+    .bubble-wrap.me { align-self: flex-end; align-items: flex-end; }
+    .bubble-name { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; font-weight: 600; }
+    .bubble-name.host { color: var(--accent-gold); }
+    .bubble { background: #1e2536; color: #f8fafc; padding: 9px 13px; border-radius: 14px 14px 14px 4px; font-size: 13px; line-height: 1.35; word-break: break-word; }
+    .bubble-wrap.me .bubble { background: #2563eb; border-radius: 14px 14px 4px 14px; }
+    .sys-pill { align-self: center; font-size: 11px; color: var(--text-muted); background: rgba(255,255,255,0.05); padding: 4px 12px; border-radius: 12px; }
+
+    /* Reaction Strip + Chat Input */
+    .react-strip { padding: 8px 12px 0; display: flex; justify-content: space-around; border-top: 1px solid var(--border); }
+    .react-emoji { background: rgba(255,255,255,0.06); border: none; font-size: 17px; padding: 5px 10px; border-radius: 12px; cursor: pointer; transition: 0.12s; }
+    .react-emoji:hover { background: rgba(255,255,255,0.15); transform: scale(1.15); }
+
+    .chat-footer { padding: 10px 12px 12px; display: flex; gap: 8px; align-items: center; }
+    .chat-footer input { flex: 1; background: #1a202e; border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; color: #fff; font-size: 13px; outline: none; }
+    .chat-footer button { background: var(--accent-red); border: none; color: #fff; width: 38px; height: 38px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+
+    /* Floating Emojis on Video */
+    .float-emoji { position: absolute; bottom: 70px; right: 28px; font-size: 30px; pointer-events: none; z-index: 40; animation: riseUp 2.3s ease-out forwards; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.6)); }
+    @keyframes riseUp {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      15% { opacity: 1; transform: translateY(-20px) scale(1.15); }
+      100% { transform: translateY(-240px) scale(0.95); opacity: 0; }
     }
 
-    .chat-overlay { position: fixed; right: 14px; bottom: 54px; width: 235px; max-width: 55vw; max-height: 45vh; display: flex; flex-direction: column; justify-content: flex-end; z-index: 25; pointer-events: none; transition: opacity 0.2s, bottom 0.15s; }
-    .chat-overlay.chat-hidden { opacity: 0; pointer-events: none !important; }
-    #messages { overflow-y: auto; display: flex; flex-direction: column; gap: 3px; padding-bottom: 4px; mask-image: linear-gradient(to bottom, transparent 0%, black 25%); -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 25%); pointer-events: auto; scrollbar-width: none; }
-    #messages::-webkit-scrollbar { display: none; }
+    .guest-tap-btn { position: absolute; z-index: 25; background: var(--accent-red); color: #fff; border: none; padding: 12px 24px; border-radius: 24px; font-size: 14px; font-weight: 700; cursor: pointer; display: none; box-shadow: 0 6px 24px rgba(229,9,20,0.5); }
 
-    .msg { font-size: 12px; line-height: 1.3; width: fit-content; max-width: 100%; word-wrap: break-word; text-shadow: 0 1px 2px #000, 0 0 5px #000; }
-    .msg-user { font-weight: 700; font-size: 11px; color: #90caf9; margin-right: 4px; }
-    .msg.host-msg .msg-user { color: #ffd54f; }
-    .sys-msg { font-size: 10px; color: rgba(255,255,255,0.5); text-shadow: 0 1px 2px #000; }
+    /* ================= MOBILE RESPONSIVE BREAKPOINT ================= */
+    @media (max-width: 820px) {
+      .sidebar { display: none; }
+      .mobile-nav { display: flex; }
+      .lobby-main { padding: 14px 14px 76px; }
+      .hero-banner { min-height: 175px; padding: 18px; }
+      .hero-banner h1 { font-size: 20px; }
 
-    .chat-input-wrap { pointer-events: auto; display: flex; align-items: center; gap: 4px; padding: 2px 0; }
-    .ghost-input { flex: 1; background: none; border: none; color: #fff; font-size: 12px; outline: none; min-height: 20px; max-height: 44px; overflow-y: auto; user-select: text; -webkit-user-select: text; text-shadow: 0 1px 2px #000, 0 0 5px #000; white-space: pre-wrap; word-break: break-word; }
-    .ghost-input:empty:before { content: attr(data-placeholder); color: rgba(255,255,255,0.32); text-shadow: 0 1px 2px #000; pointer-events: none; }
-    .send-btn { background: none; border: none; color: rgba(255,255,255,0.45); font-size: 13px; width: 22px; height: 22px; cursor: pointer; text-shadow: 0 1px 2px #000; }
-    .chat-input-wrap:focus-within .send-btn { color: #2196f3; }
-
-    .unlock-btn { position: absolute; top: 16px; left: 16px; z-index: 30; background: rgba(0,0,0,0.45); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 6px 12px; border-radius: 18px; font-size: 12px; display: none; }
+      .theater { flex-direction: column; }
+      .video-stage { flex: none; height: 42vh; width: 100%; }
+      .video-stage.mobile-full { height: 100vh; }
+      .chat-sidebar { width: 100%; flex: 1; border-left: none; border-top: 1px solid var(--border); }
+      .video-stage.mobile-full + .chat-sidebar { display: none; }
+    }
   </style>
 </head>
 <body>
 
-  <div class="name-modal" id="nameModal">
-    <div class="name-card">
-      <h3 style="font-size:15px;">🎬 Join Watch Party</h3>
-      <input type="text" id="guestNameInput" placeholder="Enter your name..." maxlength="18">
-      <button class="primary-btn" onclick="joinAsGuest()">Enter Cinema</button>
-    </div>
+  <!-- ================= 1. CINEMA LOBBY ================= -->
+  <div class="app-shell" id="lobbyView">
+    <!-- PC Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="brand">🎬 MX<span>CINEMA</span></div>
+        <div class="nav-label">Menu</div>
+        <div class="nav-group">
+          <button class="nav-item active" onclick="scrollToSec('heroSec')">🏠 Home Lobby</button>
+          <button class="nav-item" onclick="scrollToSec('createSec')">🎥 Host Room</button>
+          <button class="nav-item" onclick="document.getElementById('joinCodeInput').focus()">🔑 Join by Code</button>
+        </div>
+      </div>
+
+      <div class="user-badge">
+        <div class="avatar" id="avatarInitial">F</div>
+        <div class="user-meta">
+          <div id="displayUserName">Farhan</div>
+          <small>● Online • Free Cinema</small>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard -->
+    <main class="lobby-main">
+      <div class="top-search-row">
+        <div class="code-search">
+          <span>🔍</span>
+          <input type="text" id="joinCodeInput" placeholder="Enter Room Code or Invite Link to join...">
+          <button onclick="joinFromInput()">Join Room</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <input type="text" id="profileNameInput" class="field-input" style="width:150px;" placeholder="Your Name..." onchange="saveProfileName(this.value)">
+        </div>
+      </div>
+
+      <!-- Featured Banner -->
+      <section class="hero-banner" id="heroSec">
+        <span class="hero-tag">★ PRIVATE WATCH PARTY</span>
+        <h1>Watch Together, Zero Delay</h1>
+        <p>Stream movies directly from your Phone or PC with friends, live split-screen chat, and instant floating reactions.</p>
+        <div class="hero-actions">
+          <button class="btn-gold" onclick="startHostingRoom()">▶ Start Watch Party</button>
+          <button class="btn-glass" onclick="document.getElementById('joinCodeInput').focus()">🔗 Enter Room Code</button>
+        </div>
+      </section>
+
+      <!-- Host & Quick Join Cards -->
+      <div class="section-title" id="createSec">
+        <span>🍿 Quick Launch Cinema</span>
+        <span style="font-size:12px;color:var(--text-muted);">Works on Phone & PC</span>
+      </div>
+
+      <div class="cards-grid">
+        <div class="room-card">
+          <h3>🎥 Create Private Room</h3>
+          <p>Start a synced theater room and get a shareable link & room code for your friends.</p>
+          <input type="text" id="customRoomName" class="field-input" placeholder="Optional custom room code (e.g. farhan99)">
+          <button class="btn-gold" style="width:100%;justify-content:center;" onclick="startHostingRoom()">Create & Enter Room</button>
+        </div>
+
+        <div class="room-card">
+          <h3>🎟️ Join Friend's Room</h3>
+          <p>Paste the Room Code your friend shared with you to enter their live cinema screen.</p>
+          <input type="text" id="cardRoomCode" class="field-input" placeholder="e.g. mx-a8k2p">
+          <button class="btn-glass" style="width:100%;" onclick="joinByCode(document.getElementById('cardRoomCode').value)">Join Cinema</button>
+        </div>
+
+        <div class="room-card">
+          <h3>⚡ Direct MP4 Cinema</h3>
+          <p>Launch a room immediately with any direct <code>.mp4</code> or <code>.webm</code> movie URL.</p>
+          <input type="text" id="quickMp4Url" class="field-input" placeholder="https://.../movie.mp4">
+          <button class="btn-glass" style="width:100%;" onclick="startWithDirectUrl()">Launch with Link</button>
+        </div>
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav">
+      <button class="active" onclick="scrollToSec('heroSec')">🏠<span>Lobby</span></button>
+      <button onclick="startHostingRoom()">🎥<span>Host</span></button>
+      <button onclick="document.getElementById('joinCodeInput').focus()">🔑<span>Join Code</span></button>
+    </nav>
   </div>
 
-  <div class="player-container">
-    <video id="player" playsinline preload="auto"></video>
-    <input type="file" id="localFile" accept="video/*,.mp4,.mkv" style="display:none;" onchange="loadLocalFile(this)">
+  <!-- ================= 2. SPLIT-SCREEN WATCH PARTY THEATER ================= -->
+  <div class="theater" id="theaterView">
+    <!-- Video Stage -->
+    <div class="video-stage" id="videoStage">
+      <video id="player" playsinline preload="auto"></video>
+      <input type="file" id="localFile" accept="video/*,.mp4,.mkv" style="display:none;" onchange="loadLocalFile(this)">
 
-    <button class="guest-tap-play" id="guestTapPlay" onclick="forceGuestPlay()">🔊 Tap for Video & Sound</button>
-    <button class="unlock-btn" id="unlockBtn" onclick="toggleLock()">🔓 Tap to Unlock</button>
+      <button class="guest-tap-btn" id="guestTapBtn" onclick="forceGuestPlay()">🔊 Tap to Join Video & Sound</button>
 
-    <div class="chat-overlay" id="chatOverlay">
-      <div id="messages"></div>
-      <div class="chat-input-wrap">
-        <div id="chatInput" class="ghost-input" contenteditable="true" role="textbox" enterkeyhint="send" data-placeholder="Type..."></div>
-        <button class="send-btn" onclick="sendMsg()">➤</button>
-      </div>
-    </div>
-
-    <div class="hud" id="hud">
-      <div class="top-bar">
-        <div class="movie-title" id="movieTitle">MX Watch Party</div>
-        <div class="viewer-pill" id="viewerCount">👁 1</div>
-        <div class="top-actions">
-          <button class="icon-btn" id="copyInviteBtn" style="display:none;" onclick="copyInvite()" title="Copy Friend Link">🔗</button>
-          <button class="icon-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
-          <button class="icon-btn" id="drawerBtn" style="display:none;" onclick="toggleDrawer()">📁</button>
-          <button class="icon-btn" onclick="toggleChat()">💬</button>
+      <div class="hud" id="hud">
+        <div class="hud-top">
+          <div class="hud-left">
+            <button class="back-btn" onclick="leaveRoom()">✕ Leave</button>
+            <div class="now-title" id="nowTitle">Waiting for movie...</div>
+          </div>
+          <div class="hud-right">
+            <span class="pill-badge" id="roomCodeBadge" onclick="copyInvite()" style="cursor:pointer;" title="Click to Copy Invite">Code: ---</span>
+            <span class="pill-badge" id="viewerBadge">👁 1</span>
+            <button class="icon-btn" id="muteBtn" onclick="toggleMute()">🔊</button>
+            <button class="icon-btn" id="openSourceBtn" style="display:none;" onclick="toggleSourceModal()">📁</button>
+          </div>
         </div>
-      </div>
 
-      <div class="glass-card" id="hostCard" style="display:none;">
-        <div class="card-title">
-          <span>🎬 Host Controls</span>
-          <button class="secondary-btn" id="inviteChip" onclick="copyInvite()">📋 Copy Friend Link</button>
+        <!-- Host Movie Picker -->
+        <div class="source-modal" id="sourceModal" style="display:none;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="font-size:14px;">🎬 Select Movie</strong>
+            <button class="btn-glass" style="padding:5px 10px;font-size:11px;" onclick="copyInvite()">📋 Copy Invite Link</button>
+          </div>
+          <button class="btn-gold" style="width:100%;justify-content:center;" onclick="document.getElementById('localFile').click()">📂 Choose File from Device</button>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="theaterUrlInput" class="field-input" placeholder="Paste direct .mp4 URL...">
+            <button class="btn-gold" onclick="playFromTheaterUrl()">Play</button>
+          </div>
         </div>
-        <button class="primary-btn" onclick="document.getElementById('localFile').click()">📂 Select Movie from Phone</button>
-        <div class="url-box">
-          <input type="text" id="urlInput" placeholder="Or paste direct .mp4 link...">
-          <button onclick="playDirectUrl()">Play</button>
-        </div>
-      </div>
 
-      <div class="center-controls" id="centerControls">
-        <button class="skip-btn" onclick="skip(-10)">-10s</button>
-        <button class="play-btn" id="playPauseBtn" onclick="togglePlay()">▶</button>
-        <button class="skip-btn" onclick="skip(10)">+10s</button>
-      </div>
-
-      <div class="bottom-bar">
-        <div class="seek-row">
-          <span class="time-text" id="currTime">00:00</span>
-          <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" disabled>
-          <span class="time-text" id="durTime">00:00</span>
+        <!-- Center Controls -->
+        <div class="center-btns" id="centerBtns">
+          <button class="skip-circle" onclick="skip(-10)">-10s</button>
+          <button class="play-circle" id="playPauseBtn" onclick="togglePlay()">▶</button>
+          <button class="skip-circle" onclick="skip(10)">+10s</button>
         </div>
-        <div class="bottom-tools">
-          <div class="tool-group">
-            <button class="icon-btn" onclick="toggleLock()">🔒</button>
-            <div class="react-bar">
-              <button class="react-btn" onclick="sendReact('❤️')">❤️</button>
-              <button class="react-btn" onclick="sendReact('😂')">😂</button>
-              <button class="react-btn" onclick="sendReact('🔥')">🔥</button>
-              <button class="react-btn" onclick="sendReact('😱')">😱</button>
+
+        <!-- Bottom Seek & Tools -->
+        <div class="hud-bottom">
+          <div class="seek-row">
+            <span class="time-lbl" id="currTime">00:00</span>
+            <input type="range" id="seekBar" value="0" min="0" max="100" step="0.1" disabled>
+            <span class="time-lbl" id="durTime">00:00</span>
+          </div>
+          <div class="controls-row">
+            <div class="ctrl-group">
+              <button class="icon-btn" onclick="copyInvite()" title="Share Link">🔗</button>
+            </div>
+            <div class="ctrl-group">
+              <button class="icon-btn" onclick="toggleZoom()" title="Crop / Fill">⛶</button>
+              <button class="icon-btn" onclick="toggleTheaterFullscreen()" title="Fullscreen">⛶</button>
             </div>
           </div>
-          <div class="tool-group">
-            <button class="icon-btn" onclick="toggleZoom()">⛶</button>
-            <button class="icon-btn" onclick="toggleRealFullscreen()">⛶</button>
-          </div>
         </div>
       </div>
     </div>
+
+    <!-- Split-Screen Chat Sidebar -->
+    <aside class="chat-sidebar">
+      <div class="chat-header">
+        <div class="chat-header-title">
+          <span class="live-dot"></span>
+          <span>Watch Party Chat</span>
+        </div>
+        <button class="btn-glass" style="padding:4px 10px;font-size:11px;" onclick="copyInvite()">Invite</button>
+      </div>
+
+      <div class="chat-messages" id="chatMessages"></div>
+
+      <div class="react-strip">
+        <button class="react-emoji" onclick="sendReact('😂')">😂</button>
+        <button class="react-emoji" onclick="sendReact('❤️')">❤️</button>
+        <button class="react-emoji" onclick="sendReact('🔥')">🔥</button>
+        <button class="react-emoji" onclick="sendReact('😱')">😱</button>
+        <button class="react-emoji" onclick="sendReact('👏')">👏</button>
+      </div>
+
+      <div class="chat-footer">
+        <input type="text" id="chatInput" placeholder="Send a message..." onkeydown="if(event.key==='Enter') sendMsg()">
+        <button onclick="sendMsg()">➤</button>
+      </div>
+    </aside>
   </div>
 
   <script>
     const urlParams = new URLSearchParams(window.location.search);
-    const roomParam = urlParams.get('room');
-    const isHost = !roomParam;
+    const initialRoom = urlParams.get('room');
 
+    let myName = localStorage.getItem('mx_user_name') || 'Farhan';
+    document.getElementById('profileNameInput').value = myName;
+    updateProfileUI();
+
+    function saveProfileName(val) {
+      myName = val.trim() || 'Guest';
+      localStorage.setItem('mx_user_name', myName);
+      updateProfileUI();
+    }
+
+    function updateProfileUI() {
+      document.getElementById('displayUserName').textContent = myName;
+      document.getElementById('avatarInitial').textContent = myName.charAt(0).toUpperCase();
+    }
+
+    function scrollToSec(id) {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // PeerJS & Theater State
     const player = document.getElementById('player');
     const hud = document.getElementById('hud');
     const seekBar = document.getElementById('seekBar');
     const playPauseBtn = document.getElementById('playPauseBtn');
-    const chatInput = document.getElementById('chatInput');
-    const chatOverlay = document.getElementById('chatOverlay');
-    const guestTapPlay = document.getElementById('guestTapPlay');
-    const muteBtn = document.getElementById('muteBtn');
-    const hostCard = document.getElementById('hostCard');
+    const sourceModal = document.getElementById('sourceModal');
+    const guestTapBtn = document.getElementById('guestTapBtn');
 
     let peer = null;
     let hostConn = null;
     let guestConns = [];
-    let myName = isHost ? 'Farhan (Host)' : 'Guest';
+    let isHost = false;
     let roomId = '';
     let roomState = { mode: '', url: '', title: '', time: 0, isPlaying: false };
     let localStream = null;
     let isRemote = false;
-    let isLocked = false;
     let hasMovie = false;
     let hudTimer;
+    let pendingDirectUrl = '';
 
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', () => {
-        const kbHeight = window.innerHeight - window.visualViewport.height;
-        chatOverlay.style.bottom = kbHeight > 80 ? (kbHeight + 8) + 'px' : '54px';
-      });
+    if (initialRoom) {
+      if (!localStorage.getItem('mx_user_name')) {
+        myName = 'Guest_' + Math.floor(10 + Math.random() * 89);
+      }
+      joinByCode(initialRoom);
     }
 
-    chatInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
-        e.preventDefault();
-        sendMsg();
-      }
-    });
-
-    // Initialize Host or Guest
-    if (isHost) {
-      roomId = 'mx-' + Math.random().toString(36).substring(2, 8);
-      document.getElementById('copyInviteBtn').style.display = 'flex';
-      document.getElementById('drawerBtn').style.display = 'flex';
-      hostCard.style.display = 'flex';
-      seekBar.disabled = false;
+    function startHostingRoom(directUrl = '') {
+      isHost = true;
+      pendingDirectUrl = directUrl;
+      const custom = document.getElementById('customRoomName').value.trim().replace(/[^a-zA-Z0-9-_]/g, '');
+      roomId = custom || ('mx-' + Math.random().toString(36).substring(2, 7));
+      openTheater();
       initHostPeer();
-    } else {
-      roomId = roomParam;
-      document.getElementById('nameModal').style.display = 'flex';
+    }
+
+    function startWithDirectUrl() {
+      const url = document.getElementById('quickMp4Url').value.trim();
+      if (!url) return alert('Paste a direct .mp4 link first');
+      startHostingRoom(url);
+    }
+
+    function joinFromInput() {
+      const raw = document.getElementById('joinCodeInput').value.trim();
+      if (!raw) return;
+      try {
+        if (raw.includes('room=')) {
+          const u = new URL(raw);
+          joinByCode(u.searchParams.get('room'));
+          return;
+        }
+      } catch (e) {}
+      joinByCode(raw);
+    }
+
+    function joinByCode(code) {
+      const clean = String(code || '').trim();
+      if (!clean) return;
+      isHost = false;
+      roomId = clean;
+      openTheater();
+      initGuestPeer();
+    }
+
+    function openTheater() {
+      document.getElementById('lobbyView').style.display = 'none';
+      document.getElementById('theaterView').classList.add('active');
+      document.getElementById('roomCodeBadge').textContent = `Code: ${roomId}`;
+      document.getElementById('chatMessages').innerHTML = '';
+
+      if (isHost) {
+        document.getElementById('openSourceBtn').style.display = 'flex';
+        sourceModal.style.display = 'flex';
+        seekBar.disabled = false;
+      } else {
+        document.getElementById('openSourceBtn').style.display = 'none';
+        sourceModal.style.display = 'none';
+        seekBar.disabled = true;
+      }
+    }
+
+    function leaveRoom() {
+      if (peer) { peer.destroy(); peer = null; }
+      player.pause();
+      player.src = '';
+      player.srcObject = null;
+      hasMovie = false;
+      guestConns = [];
+      document.getElementById('theaterView').classList.remove('active');
+      document.getElementById('lobbyView').style.display = 'flex';
+      window.history.replaceState({}, '', window.location.pathname);
     }
 
     function initHostPeer() {
       peer = new Peer(roomId);
       peer.on('open', () => {
-        addSysMsg('Room live! Tap Copy Friend Link to invite.');
+        addSysMsg(`Room "${roomId}" is live! Share code or link with friends.`);
         updateCount();
+        if (pendingDirectUrl) {
+          const title = pendingDirectUrl.split('/').pop().split('?')[0] || 'Movie';
+          playDirectUrl(pendingDirectUrl, title);
+          pendingDirectUrl = '';
+        }
+      });
+
+      peer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+          alert('Room code already in use. Choose another name.');
+          leaveRoom();
+        }
       });
 
       peer.on('connection', (conn) => {
@@ -241,7 +494,7 @@
         conn.on('data', (data) => {
           if (data.type === 'join') {
             conn.guestName = data.name || 'Guest';
-            broadcast({ type: 'sys', text: `${conn.guestName} joined` }, true);
+            broadcast({ type: 'sys', text: `${conn.guestName} joined the cinema` }, true);
           } else if (data.type === 'chat') {
             broadcast({ type: 'chat', user: conn.guestName || 'Guest', text: data.text, isHost: false }, true);
           } else if (data.type === 'reaction') {
@@ -257,20 +510,17 @@
       });
     }
 
-    function joinAsGuest() {
-      const val = document.getElementById('guestNameInput').value.trim();
-      myName = val || `Guest_${Math.floor(10 + Math.random() * 89)}`;
-      document.getElementById('nameModal').style.display = 'none';
-
+    function initGuestPeer() {
+      addSysMsg(`Connecting to room "${roomId}"...`);
       peer = new Peer();
       peer.on('open', () => {
         hostConn = peer.connect(roomId);
         hostConn.on('open', () => {
           hostConn.send({ type: 'join', name: myName });
-          addSysMsg('Connected to cinema');
+          addSysMsg('Connected! Waiting for host playback.');
         });
         hostConn.on('data', handleGuestData);
-        hostConn.on('close', () => addSysMsg('Host disconnected'));
+        hostConn.on('close', () => addSysMsg('Host ended the watch party'));
       });
 
       peer.on('call', (call) => {
@@ -290,7 +540,7 @@
 
     function updateCount() {
       const total = guestConns.length + 1;
-      document.getElementById('viewerCount').textContent = `👁 ${total}`;
+      document.getElementById('viewerBadge').textContent = `👁 ${total}`;
       broadcast({ type: 'count', count: total }, false);
     }
 
@@ -298,10 +548,8 @@
       const base = window.location.origin + window.location.pathname;
       const link = `${base}?room=${roomId}`;
       navigator.clipboard.writeText(link).then(() => {
-        const chip = document.getElementById('inviteChip');
-        if (chip) { chip.textContent = '✅ Link Copied!'; setTimeout(() => chip.textContent = '📋 Copy Friend Link', 2000); }
-        addSysMsg('Friend link copied!');
-      }).catch(() => prompt('Copy this link for friends:', link));
+        addSysMsg(`Invite link copied! (Code: ${roomId})`);
+      }).catch(() => prompt('Copy invite link:', link));
     }
 
     function loadLocalFile(input) {
@@ -313,9 +561,9 @@
       player.src = url;
       player.muted = false;
       player.volume = 1.0;
-      document.getElementById('movieTitle').textContent = file.name;
-      hostCard.style.display = 'none';
-      document.getElementById('centerControls').style.display = 'flex';
+      document.getElementById('nowTitle').textContent = file.name;
+      sourceModal.style.display = 'none';
+      document.getElementById('centerBtns').style.display = 'flex';
       roomState = { mode: 'stream', url: '', title: file.name, time: 0, isPlaying: true };
 
       player.play().then(() => {
@@ -326,19 +574,24 @@
       resetHudTimer();
     }
 
-    function playDirectUrl() {
-      const url = document.getElementById('urlInput').value.trim();
-      if (!url || !isHost) return;
+    function playFromTheaterUrl() {
+      const url = document.getElementById('theaterUrlInput').value.trim();
+      if (!url) return;
       const title = url.split('/').pop().split('?')[0] || 'Movie';
+      playDirectUrl(url, title);
+    }
+
+    function playDirectUrl(url, title) {
+      if (!isHost) return;
       hasMovie = true;
       localStream = null;
       player.srcObject = null;
       player.src = url;
       player.muted = false;
       player.volume = 1.0;
-      document.getElementById('movieTitle').textContent = title;
-      hostCard.style.display = 'none';
-      document.getElementById('centerControls').style.display = 'flex';
+      document.getElementById('nowTitle').textContent = title;
+      sourceModal.style.display = 'none';
+      document.getElementById('centerBtns').style.display = 'flex';
       roomState = { mode: 'url', url, title, time: 0, isPlaying: true };
       broadcast({ type: 'url', url, title }, false);
       player.play().catch(() => {});
@@ -353,12 +606,12 @@
       isRemote = true;
       if (data.type === 'stream-meta') {
         hasMovie = true;
-        document.getElementById('movieTitle').textContent = data.title || 'Live Stream';
+        document.getElementById('nowTitle').textContent = data.title || 'Live Stream';
       } else if (data.type === 'url') {
         hasMovie = true;
         player.srcObject = null;
         player.src = data.url;
-        document.getElementById('movieTitle').textContent = data.title || 'Movie';
+        document.getElementById('nowTitle').textContent = data.title || 'Movie';
         tryGuestPlay();
       } else if (data.type === 'play') {
         if (!player.srcObject && Math.abs(player.currentTime - data.time) > 0.8) player.currentTime = data.time;
@@ -375,17 +628,17 @@
         hasMovie = true;
         player.srcObject = null;
         player.src = data.url;
-        document.getElementById('movieTitle').textContent = data.title || 'Movie';
+        document.getElementById('nowTitle').textContent = data.title || 'Movie';
         player.currentTime = data.time;
         if (data.isPlaying) tryGuestPlay();
       }
     }
 
     function handleIncomingMsg(data) {
-      if (data.type === 'chat') addChatMsg(data.user, data.text, data.isHost);
+      if (data.type === 'chat') addChatBubble(data.user, data.text, data.isHost);
       else if (data.type === 'sys') addSysMsg(data.text);
-      else if (data.type === 'count') document.getElementById('viewerCount').textContent = `👁 ${data.count}`;
-      else if (data.type === 'reaction') showFloatingEmoji(data.emoji);
+      else if (data.type === 'count') document.getElementById('viewerBadge').textContent = `👁 ${data.count}`;
+      else if (data.type === 'reaction') spawnFloatingEmoji(data.emoji);
     }
 
     setInterval(() => {
@@ -394,28 +647,28 @@
       }
     }, 5000);
 
-    function toggleDrawer() {
+    function toggleSourceModal() {
       if (!isHost) return;
-      const open = hostCard.style.display === 'flex';
-      hostCard.style.display = open ? 'none' : 'flex';
-      document.getElementById('centerControls').style.display = (!open || !hasMovie) ? 'none' : 'flex';
+      const open = sourceModal.style.display === 'flex';
+      sourceModal.style.display = open ? 'none' : 'flex';
+      document.getElementById('centerBtns').style.display = (!open || !hasMovie) ? 'none' : 'flex';
     }
 
     function forceGuestPlay() {
       player.muted = false;
       player.volume = 1.0;
-      muteBtn.textContent = '🔊';
-      player.play().then(() => guestTapPlay.style.display = 'none').catch(() => {});
+      document.getElementById('muteBtn').textContent = '🔊';
+      player.play().then(() => guestTapBtn.style.display = 'none').catch(() => {});
     }
 
     function tryGuestPlay() {
       player.muted = false;
       player.volume = 1.0;
       player.play().then(() => {
-        guestTapPlay.style.display = 'none';
-        muteBtn.textContent = '🔊';
+        guestTapBtn.style.display = 'none';
+        document.getElementById('muteBtn').textContent = '🔊';
       }).catch(() => {
-        guestTapPlay.style.display = 'block';
+        guestTapBtn.style.display = 'block';
       });
     }
 
@@ -458,11 +711,12 @@
     };
 
     function sendMsg() {
-      const text = chatInput.innerText.trim();
+      const inp = document.getElementById('chatInput');
+      const text = inp.value.trim();
       if (!text) return;
       if (isHost) broadcast({ type: 'chat', user: myName, text, isHost: true }, true);
       else if (hostConn && hostConn.open) hostConn.send({ type: 'chat', text });
-      chatInput.innerText = '';
+      inp.value = '';
     }
 
     function sendReact(emoji) {
@@ -470,44 +724,55 @@
       else if (hostConn && hostConn.open) hostConn.send({ type: 'reaction', emoji });
     }
 
-    function showFloatingEmoji(emoji) {
+    function spawnFloatingEmoji(emoji) {
+      const stage = document.getElementById('videoStage');
       const el = document.createElement('div');
-      el.className = 'floating-emoji';
+      el.className = 'float-emoji';
       el.textContent = emoji;
-      el.style.left = (20 + Math.random() * 55) + 'px';
-      document.body.appendChild(el);
-      setTimeout(() => el.remove(), 2200);
+      el.style.right = (20 + Math.random() * 85) + 'px';
+      stage.appendChild(el);
+      setTimeout(() => el.remove(), 2300);
     }
 
-    function addChatMsg(user, text, hostFlag) {
-      const div = document.createElement('div');
-      div.className = hostFlag ? 'msg host-msg' : 'msg';
-      div.innerHTML = `<span class="msg-user">${escapeHTML(user)}:</span>${escapeHTML(text)}`;
-      const messages = document.getElementById('messages');
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
+    function addChatBubble(user, text, hostFlag) {
+      const box = document.getElementById('chatMessages');
+      const isMe = user === myName;
+      const wrap = document.createElement('div');
+      wrap.className = 'bubble-wrap' + (isMe ? ' me' : '');
+      wrap.innerHTML = `<div class="bubble-name ${hostFlag ? 'host' : ''}">${escapeHTML(user)}${hostFlag ? ' ★' : ''}</div><div class="bubble">${escapeHTML(text)}</div>`;
+      box.appendChild(wrap);
+      box.scrollTop = box.scrollHeight;
     }
 
     function addSysMsg(text) {
+      const box = document.getElementById('chatMessages');
       const div = document.createElement('div');
-      div.className = 'sys-msg';
+      div.className = 'sys-pill';
       div.textContent = text;
-      const messages = document.getElementById('messages');
-      messages.appendChild(div);
-      messages.scrollTop = messages.scrollHeight;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
     }
 
-    function toggleMute() { player.muted = !player.muted; player.volume = 1.0; muteBtn.textContent = player.muted ? '🔇' : '🔊'; resetHudTimer(); }
-    function toggleLock() { isLocked = !isLocked; hud.classList.toggle('hidden', isLocked); document.getElementById('unlockBtn').style.display = isLocked ? 'block' : 'none'; }
-    function toggleChat() { chatOverlay.classList.toggle('chat-hidden'); resetHudTimer(); }
-    function toggleZoom() { player.classList.toggle('fill-screen'); resetHudTimer(); }
+    function toggleMute() {
+      player.muted = !player.muted;
+      player.volume = 1.0;
+      document.getElementById('muteBtn').textContent = player.muted ? '🔇' : '🔊';
+      resetHudTimer();
+    }
 
-    function toggleRealFullscreen() {
-      const el = document.documentElement;
+    function toggleZoom() {
+      player.classList.toggle('fill-screen');
+      resetHudTimer();
+    }
+
+    function toggleTheaterFullscreen() {
+      const stage = document.getElementById('videoStage');
+      if (window.innerWidth <= 820) {
+        stage.classList.toggle('mobile-full');
+      }
       if (!document.fullscreenElement && !document.webkitFullscreenElement) {
-        if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
+        if (stage.requestFullscreen) stage.requestFullscreen().catch(() => {});
+        else if (stage.webkitRequestFullscreen) stage.webkitRequestFullscreen();
       } else {
         if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
         else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
@@ -517,31 +782,24 @@
 
     function resetHudTimer() {
       clearTimeout(hudTimer);
-      if (hasMovie && !player.paused && hostCard.style.display !== 'flex') {
+      if (hasMovie && !player.paused && sourceModal.style.display !== 'flex') {
         hudTimer = setTimeout(() => hud.classList.add('hidden'), 3500);
       }
     }
 
-    function handleScreenTap(e) {
-      if (isLocked) return;
-      if (e.target.closest('button, input, label, .chat-overlay, .glass-card, .name-modal')) return;
-      if (!isHost && (player.src || player.srcObject)) {
-        player.muted = false;
-        player.volume = 1.0;
-        muteBtn.textContent = '🔊';
-        if (player.paused) player.play().then(() => guestTapPlay.style.display = 'none').catch(() => {});
+    document.getElementById('videoStage').addEventListener('click', (e) => {
+      if (e.target.closest('button, input, .source-modal')) return;
+      if (!isHost && (player.src || player.srcObject) && player.paused) {
+        forceGuestPlay();
       }
       if (hud.classList.contains('hidden')) {
         hud.classList.remove('hidden');
         resetHudTimer();
-      } else if (hasMovie && hostCard.style.display !== 'flex') {
+      } else if (hasMovie && sourceModal.style.display !== 'flex') {
         clearTimeout(hudTimer);
         hud.classList.add('hidden');
       }
-    }
-
-    player.addEventListener('click', handleScreenTap);
-    hud.addEventListener('click', handleScreenTap);
+    });
 
     function formatTime(sec) {
       if (isNaN(sec)) return '00:00';
@@ -551,7 +809,7 @@
     }
 
     function escapeHTML(str) {
-      return str.replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+      return str.replace(/[&<>'"]/g, t => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[t]));
     }
   </script>
 </body>
